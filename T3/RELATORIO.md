@@ -23,20 +23,20 @@ A tabela abaixo resume os resultados obtidos com os 7 processos de teste executa
 | Cenário / Algoritmo | Quadros Usuário | Status | Faltas de Página | Substituições | Preempções | Tempo Total (tiques) | Instruções Simuladas |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | Demanda - LRU - 4 Quadros | 4 | *Falhou (Sem Quadros)* | - | - | - | - | 15,000,000 |
-| Demanda - LRU - 5 Quadros | 5 | *Falhou (Sem Quadros)* | 51 | 50 | 7 | 30 | 373,484 |
-| Demanda - LRU - 6 Quadros | 6 | **Concluiu** | 47 | 37 | 8 | 45 | 535,170 |
-| Demanda - LRU - 7 Quadros | 7 | **Concluiu** | 67 | 58 | 9 | 46 | 568,778 |
-| Demanda - LRU - 8 Quadros | 8 | **Concluiu** | 34 | 25 | 9 | 45 | 535,205 |
-| Demanda - FIFO - 8 Quadros | 8 | **Concluiu** | 21 | 12 | 7 | 37 | 459,368 |
-| Demanda - LRU - 10 Quadros | 10 | **Concluiu** | 25 | 16 | 9 | 45 | 538,913 |
-| Demanda - FIFO - 10 Quadros | 10 | **Concluiu** | 19 | 10 | 7 | 38 | 460,537 |
-| Demanda - LRU - 12 Quadros | 12 | **Concluiu** | 20 | 11 | 9 | 46 | 543,083 |
-| Demanda - FIFO - 12 Quadros | 12 | **Concluiu** | 11 | 2 | 7 | 36 | 449,284 |
-| Demanda - LRU - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 8 | 44 | 525,119 |
-| Demanda - FIFO - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 6 | 36 | 446,657 |
-| Demanda - LRU - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 8 | 46 | 547,653 |
-| Demanda - FIFO - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 6 | 35 | 448,858 |
-| Carga Completa (Parte I) - 24 Quadros | 24 | **Concluiu** | 0 | 0 | 7 | 43 | 546,886 |
+| Demanda - LRU - 5 Quadros | 5 | *Falhou (Sem Quadros)* | 51 | 50 | 7 | 30 | 396,742 |
+| Demanda - LRU - 6 Quadros | 6 | **Concluiu** | 47 | 37 | 8 | 45 | 564,321 |
+| Demanda - LRU - 7 Quadros | 7 | **Concluiu** | 67 | 58 | 9 | 46 | 597,871 |
+| Demanda - LRU - 8 Quadros | 8 | **Concluiu** | 34 | 25 | 9 | 45 | 564,425 |
+| Demanda - FIFO - 8 Quadros | 8 | **Concluiu** | 21 | 12 | 7 | 37 | 488,647 |
+| Demanda - LRU - 10 Quadros | 10 | **Concluiu** | 25 | 16 | 9 | 45 | 568,216 |
+| Demanda - FIFO - 10 Quadros | 10 | **Concluiu** | 19 | 10 | 7 | 38 | 489,812 |
+| Demanda - LRU - 12 Quadros | 12 | **Concluiu** | 20 | 11 | 9 | 46 | 572,386 |
+| Demanda - FIFO - 12 Quadros | 12 | **Concluiu** | 11 | 2 | 7 | 36 | 478,516 |
+| Demanda - LRU - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 8 | 44 | 554,343 |
+| Demanda - FIFO - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 6 | 36 | 475,968 |
+| Demanda - LRU - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 8 | 46 | 576,924 |
+| Demanda - FIFO - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 6 | 35 | 478,173 |
+| Carga Completa (Parte I) - 24 Quadros | 24 | **Concluiu** | 0 | 0 | 7 | 43 | 575,875 |
 
 ---
 
@@ -116,529 +116,585 @@ Por outro lado, o **Carregamento por Demanda com Substituição** permite execut
 ### Demanda - LRU - 5 Quadros
 
 ```
-======================================
+========================================
   RELATORIO DE EXECUCAO DO SO MANCHA (T3)
 ========================================
+Escalonador: CIRCULAR (Round-Robin)
+Quantum: 4 tiques (40000 inst)
 Modo Pag: Por Demanda (Partes II/III)
 Algoritmo Subst: LRU (Envelhecimento)
 Limite Quadros: 5 quadros
-Quantum: 4 tiques
-Tempo total exec: 30 tiques
-Tempo ocioso:     0 tiques
-Processos criados:5
-Total preempcoes: 7
-Faltas de Pagina: 51
-Substituicoes:    50
-Escritas Disco:   0
 ----------------------------------------
-Contagem de Interrupcoes por Tipo:
-  [1] Protecao Seg:  0
-  [5] Falta Pagina:  51
-  [7] Syscalls:      155
-  [8] Console:       0
+METRICAS GERAIS DO SISTEMA:
+  Total proc criados: 5
+  Tempo total exec:   30 tiques de relogio
+  Tempo ocioso:       0 tiques de relogio
+  Total preempcoes:   7
+  Faltas de Pagina:   51
+  Substituicoes:      50
+  Escritas Disco:     0
+----------------------------------------
+INTERRUPCOES RECEBIDAS:
+  [0]  Boot:         1
+  [1]  Protecao Seg: 0
+  [5]  Falta Pagina: 51
+  [7]  Syscalls:     155
+  [8]  Console:      0
   [10] Relogio:      30
 ----------------------------------------
-Metricas Individuais por Processo:
-PID Prog   Ret  Preemp Faltas T.Pronto T.Exec
---- ----   ---  ------ ------ -------- ------
-1   init    30    2      46      20      10
-2   proc_a    0    2      2      12      8
-3   proc_a    -1    2      2      15      8
-4   proc_b    -12    1      1      12      4
-5   proc_io    -29    0      0      0      0
+METRICAS POR PROCESSO:
+PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
+----+---------+---------+--------+--------+-------------+-----------+-----------+---------
+  1 | init    |      30 |      2 |     46 |    3/    20 |   0/    0 |   3/   10 |        0
+  2 | proc_a  |       0 |      2 |      2 |    3/    12 |   0/    0 |   2/    8 |        0
+  3 | proc_a  |      29 |      2 |      2 |    3/    15 |   0/    0 |   2/    8 |        0
+  4 | proc_b  |      18 |      1 |      1 |    2/    12 |   0/    0 |   1/    4 |        0
+  5 | proc_io |       1 |      0 |      0 |    1/     0 |   0/    0 |   0/    0 |        0
 ========================================
 ```
 
 ### Demanda - LRU - 6 Quadros
 
 ```
-======================================
+========================================
   RELATORIO DE EXECUCAO DO SO MANCHA (T3)
 ========================================
+Escalonador: CIRCULAR (Round-Robin)
+Quantum: 4 tiques (40000 inst)
 Modo Pag: Por Demanda (Partes II/III)
 Algoritmo Subst: LRU (Envelhecimento)
 Limite Quadros: 6 quadros
-Quantum: 4 tiques
-Tempo total exec: 45 tiques
-Tempo ocioso:     0 tiques
-Processos criados:7
-Total preempcoes: 8
-Faltas de Pagina: 47
-Substituicoes:    37
-Escritas Disco:   0
 ----------------------------------------
-Contagem de Interrupcoes por Tipo:
-  [1] Protecao Seg:  1
-  [5] Falta Pagina:  47
-  [7] Syscalls:      287
-  [8] Console:       0
+METRICAS GERAIS DO SISTEMA:
+  Total proc criados: 7
+  Tempo total exec:   45 tiques de relogio
+  Tempo ocioso:       0 tiques de relogio
+  Total preempcoes:   8
+  Faltas de Pagina:   47
+  Substituicoes:      37
+  Escritas Disco:     0
+----------------------------------------
+INTERRUPCOES RECEBIDAS:
+  [0]  Boot:         1
+  [1]  Protecao Seg: 1
+  [5]  Falta Pagina: 47
+  [7]  Syscalls:     287
+  [8]  Console:      0
   [10] Relogio:      45
 ----------------------------------------
-Metricas Individuais por Processo:
-PID Prog   Ret  Preemp Faltas T.Pronto T.Exec
---- ----   ---  ------ ------ -------- ------
-1   init    45    3      35      29      16
-2   proc_a    36    2      3      26      10
-3   proc_a    37    2      3      27      10
-4   proc_b    27    1      2      22      5
-5   proc_io    13    0      1      12      1
-6   multi    9    0      3      6      3
-7   prot    2    0      0      2      0
+METRICAS POR PROCESSO:
+PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
+----+---------+---------+--------+--------+-------------+-----------+-----------+---------
+  1 | init    |      45 |      3 |     35 |    5/    29 |   1/    0 |   5/   16 |        0
+  2 | proc_a  |      36 |      2 |      3 |    3/    26 |   0/    0 |   3/   10 |        0
+  3 | proc_a  |      37 |      2 |      3 |    3/    27 |   0/    0 |   3/   10 |        0
+  4 | proc_b  |      27 |      1 |      2 |    2/    22 |   0/    0 |   2/    5 |        0
+  5 | proc_io |      13 |      0 |      1 |    1/    12 |   0/    0 |   1/    1 |        0
+  6 | multi   |       9 |      0 |      3 |    1/     6 |   0/    0 |   1/    3 |        0
+  7 | prot    |       2 |      0 |      0 |    1/     2 |   0/    0 |   1/    0 |        0
 ========================================
 ```
 
 ### Demanda - LRU - 7 Quadros
 
 ```
-======================================
+========================================
   RELATORIO DE EXECUCAO DO SO MANCHA (T3)
 ========================================
+Escalonador: CIRCULAR (Round-Robin)
+Quantum: 4 tiques (40000 inst)
 Modo Pag: Por Demanda (Partes II/III)
 Algoritmo Subst: LRU (Envelhecimento)
 Limite Quadros: 7 quadros
-Quantum: 4 tiques
-Tempo total exec: 46 tiques
-Tempo ocioso:     0 tiques
-Processos criados:7
-Total preempcoes: 9
-Faltas de Pagina: 67
-Substituicoes:    58
-Escritas Disco:   0
 ----------------------------------------
-Contagem de Interrupcoes por Tipo:
-  [1] Protecao Seg:  1
-  [5] Falta Pagina:  67
-  [7] Syscalls:      287
-  [8] Console:       0
+METRICAS GERAIS DO SISTEMA:
+  Total proc criados: 7
+  Tempo total exec:   46 tiques de relogio
+  Tempo ocioso:       0 tiques de relogio
+  Total preempcoes:   9
+  Faltas de Pagina:   67
+  Substituicoes:      58
+  Escritas Disco:     0
+----------------------------------------
+INTERRUPCOES RECEBIDAS:
+  [0]  Boot:         1
+  [1]  Protecao Seg: 1
+  [5]  Falta Pagina: 67
+  [7]  Syscalls:     287
+  [8]  Console:      0
   [10] Relogio:      46
 ----------------------------------------
-Metricas Individuais por Processo:
-PID Prog   Ret  Preemp Faltas T.Pronto T.Exec
---- ----   ---  ------ ------ -------- ------
-1   init    46    3      37      33      13
-2   proc_a    39    2      3      29      10
-3   proc_a    40    2      3      30      10
-4   proc_b    27    1      2      22      5
-5   proc_io    13    0      1      13      0
-6   multi    27    1      21      20      7
-7   prot    12    0      0      11      1
+METRICAS POR PROCESSO:
+PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
+----+---------+---------+--------+--------+-------------+-----------+-----------+---------
+  1 | init    |      46 |      3 |     37 |    4/    33 |   0/    0 |   4/   13 |        0
+  2 | proc_a  |      39 |      2 |      3 |    3/    29 |   0/    0 |   3/   10 |        0
+  3 | proc_a  |      40 |      2 |      3 |    3/    30 |   0/    0 |   3/   10 |        0
+  4 | proc_b  |      27 |      1 |      2 |    2/    22 |   0/    0 |   2/    5 |        0
+  5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
+  6 | multi   |      27 |      1 |     21 |    2/    20 |   0/    0 |   2/    7 |        0
+  7 | prot    |      12 |      0 |      0 |    1/    11 |   0/    0 |   1/    1 |        0
 ========================================
 ```
 
 ### Demanda - LRU - 8 Quadros
 
 ```
-======================================
+========================================
   RELATORIO DE EXECUCAO DO SO MANCHA (T3)
 ========================================
+Escalonador: CIRCULAR (Round-Robin)
+Quantum: 4 tiques (40000 inst)
 Modo Pag: Por Demanda (Partes II/III)
 Algoritmo Subst: LRU (Envelhecimento)
 Limite Quadros: 8 quadros
-Quantum: 4 tiques
-Tempo total exec: 45 tiques
-Tempo ocioso:     0 tiques
-Processos criados:7
-Total preempcoes: 9
-Faltas de Pagina: 34
-Substituicoes:    25
-Escritas Disco:   0
 ----------------------------------------
-Contagem de Interrupcoes por Tipo:
-  [1] Protecao Seg:  1
-  [5] Falta Pagina:  34
-  [7] Syscalls:      287
-  [8] Console:       0
+METRICAS GERAIS DO SISTEMA:
+  Total proc criados: 7
+  Tempo total exec:   45 tiques de relogio
+  Tempo ocioso:       0 tiques de relogio
+  Total preempcoes:   9
+  Faltas de Pagina:   34
+  Substituicoes:      25
+  Escritas Disco:     0
+----------------------------------------
+INTERRUPCOES RECEBIDAS:
+  [0]  Boot:         1
+  [1]  Protecao Seg: 1
+  [5]  Falta Pagina: 34
+  [7]  Syscalls:     287
+  [8]  Console:      0
   [10] Relogio:      45
 ----------------------------------------
-Metricas Individuais por Processo:
-PID Prog   Ret  Preemp Faltas T.Pronto T.Exec
---- ----   ---  ------ ------ -------- ------
-1   init    45    2      7      25      11
-2   proc_a    43    3      4      30      13
-3   proc_a    39    2      3      29      10
-4   proc_b    27    1      2      22      5
-5   proc_io    13    0      1      13      0
-6   multi    25    1      17      19      6
-7   prot    14    0      0      14      0
+METRICAS POR PROCESSO:
+PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
+----+---------+---------+--------+--------+-------------+-----------+-----------+---------
+  1 | init    |      45 |      2 |      7 |    4/    25 |   1/    9 |   4/   11 |        0
+  2 | proc_a  |      43 |      3 |      4 |    4/    30 |   0/    0 |   4/   13 |        0
+  3 | proc_a  |      39 |      2 |      3 |    3/    29 |   0/    0 |   3/   10 |        0
+  4 | proc_b  |      27 |      1 |      2 |    2/    22 |   0/    0 |   2/    5 |        0
+  5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
+  6 | multi   |      25 |      1 |     17 |    2/    19 |   0/    0 |   2/    6 |        0
+  7 | prot    |      14 |      0 |      0 |    1/    14 |   0/    0 |   1/    0 |        0
 ========================================
 ```
 
 ### Demanda - FIFO - 8 Quadros
 
 ```
-======================================
+========================================
   RELATORIO DE EXECUCAO DO SO MANCHA (T3)
 ========================================
+Escalonador: CIRCULAR (Round-Robin)
+Quantum: 4 tiques (40000 inst)
 Modo Pag: Por Demanda (Partes II/III)
 Algoritmo Subst: FIFO
 Limite Quadros: 8 quadros
-Quantum: 4 tiques
-Tempo total exec: 37 tiques
-Tempo ocioso:     0 tiques
-Processos criados:7
-Total preempcoes: 7
-Faltas de Pagina: 21
-Substituicoes:    12
-Escritas Disco:   0
 ----------------------------------------
-Contagem de Interrupcoes por Tipo:
-  [1] Protecao Seg:  1
-  [5] Falta Pagina:  21
-  [7] Syscalls:      287
-  [8] Console:       0
+METRICAS GERAIS DO SISTEMA:
+  Total proc criados: 7
+  Tempo total exec:   37 tiques de relogio
+  Tempo ocioso:       0 tiques de relogio
+  Total preempcoes:   7
+  Faltas de Pagina:   21
+  Substituicoes:      12
+  Escritas Disco:     0
+----------------------------------------
+INTERRUPCOES RECEBIDAS:
+  [0]  Boot:         1
+  [1]  Protecao Seg: 1
+  [5]  Falta Pagina: 21
+  [7]  Syscalls:     287
+  [8]  Console:      0
   [10] Relogio:      37
 ----------------------------------------
-Metricas Individuais por Processo:
-PID Prog   Ret  Preemp Faltas T.Pronto T.Exec
---- ----   ---  ------ ------ -------- ------
-1   init    37    2      8      25      11
-2   proc_a    34    2      3      25      9
-3   proc_a    34    2      3      25      9
-4   proc_b    26    1      2      22      4
-5   proc_io    13    0      1      13      0
-6   multi    14    0      3      11      3
-7   prot    13    0      1      12      1
+METRICAS POR PROCESSO:
+PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
+----+---------+---------+--------+--------+-------------+-----------+-----------+---------
+  1 | init    |      37 |      2 |      8 |    4/    25 |   1/    1 |   4/   11 |        0
+  2 | proc_a  |      34 |      2 |      3 |    3/    25 |   0/    0 |   3/    9 |        0
+  3 | proc_a  |      34 |      2 |      3 |    3/    25 |   0/    0 |   3/    9 |        0
+  4 | proc_b  |      26 |      1 |      2 |    2/    22 |   0/    0 |   2/    4 |        0
+  5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
+  6 | multi   |      14 |      0 |      3 |    1/    11 |   0/    0 |   1/    3 |        0
+  7 | prot    |      13 |      0 |      1 |    1/    12 |   0/    0 |   1/    1 |        0
 ========================================
 ```
 
 ### Demanda - LRU - 10 Quadros
 
 ```
-======================================
+========================================
   RELATORIO DE EXECUCAO DO SO MANCHA (T3)
 ========================================
+Escalonador: CIRCULAR (Round-Robin)
+Quantum: 4 tiques (40000 inst)
 Modo Pag: Por Demanda (Partes II/III)
 Algoritmo Subst: LRU (Envelhecimento)
 Limite Quadros: 10 quadros
-Quantum: 4 tiques
-Tempo total exec: 45 tiques
-Tempo ocioso:     0 tiques
-Processos criados:7
-Total preempcoes: 9
-Faltas de Pagina: 25
-Substituicoes:    16
-Escritas Disco:   0
 ----------------------------------------
-Contagem de Interrupcoes por Tipo:
-  [1] Protecao Seg:  1
-  [5] Falta Pagina:  25
-  [7] Syscalls:      287
-  [8] Console:       0
+METRICAS GERAIS DO SISTEMA:
+  Total proc criados: 7
+  Tempo total exec:   45 tiques de relogio
+  Tempo ocioso:       0 tiques de relogio
+  Total preempcoes:   9
+  Faltas de Pagina:   25
+  Substituicoes:      16
+  Escritas Disco:     0
+----------------------------------------
+INTERRUPCOES RECEBIDAS:
+  [0]  Boot:         1
+  [1]  Protecao Seg: 1
+  [5]  Falta Pagina: 25
+  [7]  Syscalls:     287
+  [8]  Console:      0
   [10] Relogio:      45
 ----------------------------------------
-Metricas Individuais por Processo:
-PID Prog   Ret  Preemp Faltas T.Pronto T.Exec
---- ----   ---  ------ ------ -------- ------
-1   init    45    2      3      25      10
-2   proc_a    44    3      3      30      14
-3   proc_a    39    2      3      29      10
-4   proc_b    27    1      2      22      5
-5   proc_io    13    0      1      13      0
-6   multi    25    1      13      19      6
-7   prot    14    0      0      14      0
+METRICAS POR PROCESSO:
+PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
+----+---------+---------+--------+--------+-------------+-----------+-----------+---------
+  1 | init    |      45 |      2 |      3 |    4/    25 |   1/   10 |   4/   10 |        0
+  2 | proc_a  |      44 |      3 |      3 |    4/    30 |   0/    0 |   4/   14 |        0
+  3 | proc_a  |      39 |      2 |      3 |    3/    29 |   0/    0 |   3/   10 |        0
+  4 | proc_b  |      27 |      1 |      2 |    2/    22 |   0/    0 |   2/    5 |        0
+  5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
+  6 | multi   |      25 |      1 |     13 |    2/    19 |   0/    0 |   2/    6 |        0
+  7 | prot    |      14 |      0 |      0 |    1/    14 |   0/    0 |   1/    0 |        0
 ========================================
 ```
 
 ### Demanda - FIFO - 10 Quadros
 
 ```
-======================================
+========================================
   RELATORIO DE EXECUCAO DO SO MANCHA (T3)
 ========================================
+Escalonador: CIRCULAR (Round-Robin)
+Quantum: 4 tiques (40000 inst)
 Modo Pag: Por Demanda (Partes II/III)
 Algoritmo Subst: FIFO
 Limite Quadros: 10 quadros
-Quantum: 4 tiques
-Tempo total exec: 38 tiques
-Tempo ocioso:     0 tiques
-Processos criados:7
-Total preempcoes: 7
-Faltas de Pagina: 19
-Substituicoes:    10
-Escritas Disco:   0
 ----------------------------------------
-Contagem de Interrupcoes por Tipo:
-  [1] Protecao Seg:  1
-  [5] Falta Pagina:  19
-  [7] Syscalls:      287
-  [8] Console:       0
+METRICAS GERAIS DO SISTEMA:
+  Total proc criados: 7
+  Tempo total exec:   38 tiques de relogio
+  Tempo ocioso:       0 tiques de relogio
+  Total preempcoes:   7
+  Faltas de Pagina:   19
+  Substituicoes:      10
+  Escritas Disco:     0
+----------------------------------------
+INTERRUPCOES RECEBIDAS:
+  [0]  Boot:         1
+  [1]  Protecao Seg: 1
+  [5]  Falta Pagina: 19
+  [7]  Syscalls:     287
+  [8]  Console:      0
   [10] Relogio:      38
 ----------------------------------------
-Metricas Individuais por Processo:
-PID Prog   Ret  Preemp Faltas T.Pronto T.Exec
---- ----   ---  ------ ------ -------- ------
-1   init    38    2      8      25      11
-2   proc_a    35    2      2      25      10
-3   proc_a    35    2      2      26      9
-4   proc_b    26    1      2      22      4
-5   proc_io    13    0      1      13      0
-6   multi    14    0      3      11      3
-7   prot    13    0      1      12      1
+METRICAS POR PROCESSO:
+PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
+----+---------+---------+--------+--------+-------------+-----------+-----------+---------
+  1 | init    |      38 |      2 |      8 |    4/    25 |   1/    2 |   4/   11 |        0
+  2 | proc_a  |      35 |      2 |      2 |    3/    25 |   0/    0 |   3/   10 |        0
+  3 | proc_a  |      35 |      2 |      2 |    3/    26 |   0/    0 |   3/    9 |        0
+  4 | proc_b  |      26 |      1 |      2 |    2/    22 |   0/    0 |   2/    4 |        0
+  5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
+  6 | multi   |      14 |      0 |      3 |    1/    11 |   0/    0 |   1/    3 |        0
+  7 | prot    |      13 |      0 |      1 |    1/    12 |   0/    0 |   1/    1 |        0
 ========================================
 ```
 
 ### Demanda - LRU - 12 Quadros
 
 ```
-======================================
+========================================
   RELATORIO DE EXECUCAO DO SO MANCHA (T3)
 ========================================
+Escalonador: CIRCULAR (Round-Robin)
+Quantum: 4 tiques (40000 inst)
 Modo Pag: Por Demanda (Partes II/III)
 Algoritmo Subst: LRU (Envelhecimento)
 Limite Quadros: 12 quadros
-Quantum: 4 tiques
-Tempo total exec: 46 tiques
-Tempo ocioso:     0 tiques
-Processos criados:7
-Total preempcoes: 9
-Faltas de Pagina: 20
-Substituicoes:    11
-Escritas Disco:   0
 ----------------------------------------
-Contagem de Interrupcoes por Tipo:
-  [1] Protecao Seg:  1
-  [5] Falta Pagina:  20
-  [7] Syscalls:      287
-  [8] Console:       0
+METRICAS GERAIS DO SISTEMA:
+  Total proc criados: 7
+  Tempo total exec:   46 tiques de relogio
+  Tempo ocioso:       0 tiques de relogio
+  Total preempcoes:   9
+  Faltas de Pagina:   20
+  Substituicoes:      11
+  Escritas Disco:     0
+----------------------------------------
+INTERRUPCOES RECEBIDAS:
+  [0]  Boot:         1
+  [1]  Protecao Seg: 1
+  [5]  Falta Pagina: 20
+  [7]  Syscalls:     287
+  [8]  Console:      0
   [10] Relogio:      46
 ----------------------------------------
-Metricas Individuais por Processo:
-PID Prog   Ret  Preemp Faltas T.Pronto T.Exec
---- ----   ---  ------ ------ -------- ------
-1   init    46    2      3      25      11
-2   proc_a    44    3      2      30      14
-3   proc_a    39    2      1      29      10
-4   proc_b    27    1      1      22      5
-5   proc_io    13    0      1      13      0
-6   multi    25    1      12      19      6
-7   prot    14    0      0      14      0
+METRICAS POR PROCESSO:
+PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
+----+---------+---------+--------+--------+-------------+-----------+-----------+---------
+  1 | init    |      46 |      2 |      3 |    4/    25 |   1/   10 |   4/   11 |        0
+  2 | proc_a  |      44 |      3 |      2 |    4/    30 |   0/    0 |   4/   14 |        0
+  3 | proc_a  |      39 |      2 |      1 |    3/    29 |   0/    0 |   3/   10 |        0
+  4 | proc_b  |      27 |      1 |      1 |    2/    22 |   0/    0 |   2/    5 |        0
+  5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
+  6 | multi   |      25 |      1 |     12 |    2/    19 |   0/    0 |   2/    6 |        0
+  7 | prot    |      14 |      0 |      0 |    1/    14 |   0/    0 |   1/    0 |        0
 ========================================
 ```
 
 ### Demanda - FIFO - 12 Quadros
 
 ```
-======================================
+========================================
   RELATORIO DE EXECUCAO DO SO MANCHA (T3)
 ========================================
+Escalonador: CIRCULAR (Round-Robin)
+Quantum: 4 tiques (40000 inst)
 Modo Pag: Por Demanda (Partes II/III)
 Algoritmo Subst: FIFO
 Limite Quadros: 12 quadros
-Quantum: 4 tiques
-Tempo total exec: 36 tiques
-Tempo ocioso:     0 tiques
-Processos criados:7
-Total preempcoes: 7
-Faltas de Pagina: 11
-Substituicoes:    2
-Escritas Disco:   0
 ----------------------------------------
-Contagem de Interrupcoes por Tipo:
-  [1] Protecao Seg:  1
-  [5] Falta Pagina:  11
-  [7] Syscalls:      287
-  [8] Console:       0
+METRICAS GERAIS DO SISTEMA:
+  Total proc criados: 7
+  Tempo total exec:   36 tiques de relogio
+  Tempo ocioso:       0 tiques de relogio
+  Total preempcoes:   7
+  Faltas de Pagina:   11
+  Substituicoes:      2
+  Escritas Disco:     0
+----------------------------------------
+INTERRUPCOES RECEBIDAS:
+  [0]  Boot:         1
+  [1]  Protecao Seg: 1
+  [5]  Falta Pagina: 11
+  [7]  Syscalls:     287
+  [8]  Console:      0
   [10] Relogio:      36
 ----------------------------------------
-Metricas Individuais por Processo:
-PID Prog   Ret  Preemp Faltas T.Pronto T.Exec
---- ----   ---  ------ ------ -------- ------
-1   init    36    2      4      25      10
-2   proc_a    34    2      1      25      9
-3   proc_a    34    2      1      25      9
-4   proc_b    26    1      1      22      4
-5   proc_io    13    0      1      13      0
-6   multi    14    0      3      11      3
-7   prot    14    0      0      13      1
+METRICAS POR PROCESSO:
+PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
+----+---------+---------+--------+--------+-------------+-----------+-----------+---------
+  1 | init    |      36 |      2 |      4 |    4/    25 |   1/    1 |   4/   10 |        0
+  2 | proc_a  |      34 |      2 |      1 |    3/    25 |   0/    0 |   3/    9 |        0
+  3 | proc_a  |      34 |      2 |      1 |    3/    25 |   0/    0 |   3/    9 |        0
+  4 | proc_b  |      26 |      1 |      1 |    2/    22 |   0/    0 |   2/    4 |        0
+  5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
+  6 | multi   |      14 |      0 |      3 |    1/    11 |   0/    0 |   1/    3 |        0
+  7 | prot    |      14 |      0 |      0 |    1/    13 |   0/    0 |   1/    1 |        0
 ========================================
 ```
 
 ### Demanda - LRU - 16 Quadros
 
 ```
-======================================
+========================================
   RELATORIO DE EXECUCAO DO SO MANCHA (T3)
 ========================================
+Escalonador: CIRCULAR (Round-Robin)
+Quantum: 4 tiques (40000 inst)
 Modo Pag: Por Demanda (Partes II/III)
 Algoritmo Subst: LRU (Envelhecimento)
 Limite Quadros: 16 quadros
-Quantum: 4 tiques
-Tempo total exec: 44 tiques
-Tempo ocioso:     0 tiques
-Processos criados:7
-Total preempcoes: 8
-Faltas de Pagina: 10
-Substituicoes:    0
-Escritas Disco:   0
 ----------------------------------------
-Contagem de Interrupcoes por Tipo:
-  [1] Protecao Seg:  1
-  [5] Falta Pagina:  10
-  [7] Syscalls:      287
-  [8] Console:       0
+METRICAS GERAIS DO SISTEMA:
+  Total proc criados: 7
+  Tempo total exec:   44 tiques de relogio
+  Tempo ocioso:       0 tiques de relogio
+  Total preempcoes:   8
+  Faltas de Pagina:   10
+  Substituicoes:      0
+  Escritas Disco:     0
+----------------------------------------
+INTERRUPCOES RECEBIDAS:
+  [0]  Boot:         1
+  [1]  Protecao Seg: 1
+  [5]  Falta Pagina: 10
+  [7]  Syscalls:     287
+  [8]  Console:      0
   [10] Relogio:      44
 ----------------------------------------
-Metricas Individuais por Processo:
-PID Prog   Ret  Preemp Faltas T.Pronto T.Exec
---- ----   ---  ------ ------ -------- ------
-1   init    44    2      3      26      11
-2   proc_a    42    3      1      29      13
-3   proc_a    40    2      1      30      10
-4   proc_b    27    1      1      22      5
-5   proc_io    13    0      1      13      0
-6   multi    15    0      3      12      3
-7   prot    15    0      0      13      2
+METRICAS POR PROCESSO:
+PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
+----+---------+---------+--------+--------+-------------+-----------+-----------+---------
+  1 | init    |      44 |      2 |      3 |    4/    26 |   1/    7 |   4/   11 |        0
+  2 | proc_a  |      42 |      3 |      1 |    4/    29 |   0/    0 |   4/   13 |        0
+  3 | proc_a  |      40 |      2 |      1 |    3/    30 |   0/    0 |   3/   10 |        0
+  4 | proc_b  |      27 |      1 |      1 |    2/    22 |   0/    0 |   2/    5 |        0
+  5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
+  6 | multi   |      15 |      0 |      3 |    1/    12 |   0/    0 |   1/    3 |        0
+  7 | prot    |      15 |      0 |      0 |    1/    13 |   0/    0 |   1/    2 |        0
 ========================================
 ```
 
 ### Demanda - FIFO - 16 Quadros
 
 ```
-======================================
+========================================
   RELATORIO DE EXECUCAO DO SO MANCHA (T3)
 ========================================
+Escalonador: CIRCULAR (Round-Robin)
+Quantum: 4 tiques (40000 inst)
 Modo Pag: Por Demanda (Partes II/III)
 Algoritmo Subst: FIFO
 Limite Quadros: 16 quadros
-Quantum: 4 tiques
-Tempo total exec: 36 tiques
-Tempo ocioso:     0 tiques
-Processos criados:7
-Total preempcoes: 6
-Faltas de Pagina: 10
-Substituicoes:    0
-Escritas Disco:   0
 ----------------------------------------
-Contagem de Interrupcoes por Tipo:
-  [1] Protecao Seg:  1
-  [5] Falta Pagina:  10
-  [7] Syscalls:      287
-  [8] Console:       0
+METRICAS GERAIS DO SISTEMA:
+  Total proc criados: 7
+  Tempo total exec:   36 tiques de relogio
+  Tempo ocioso:       0 tiques de relogio
+  Total preempcoes:   6
+  Faltas de Pagina:   10
+  Substituicoes:      0
+  Escritas Disco:     0
+----------------------------------------
+INTERRUPCOES RECEBIDAS:
+  [0]  Boot:         1
+  [1]  Protecao Seg: 1
+  [5]  Falta Pagina: 10
+  [7]  Syscalls:     287
+  [8]  Console:      0
   [10] Relogio:      36
 ----------------------------------------
-Metricas Individuais por Processo:
-PID Prog   Ret  Preemp Faltas T.Pronto T.Exec
---- ----   ---  ------ ------ -------- ------
-1   init    36    1      3      14      8
-2   proc_a    33    2      1      23      10
-3   proc_a    34    2      1      24      10
-4   proc_b    25    1      1      21      4
-5   proc_io    13    0      1      13      0
-6   multi    13    0      3      10      3
-7   prot    13    0      0      12      1
+METRICAS POR PROCESSO:
+PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
+----+---------+---------+--------+--------+-------------+-----------+-----------+---------
+  1 | init    |      36 |      1 |      3 |    3/    14 |   1/   14 |   3/    8 |        0
+  2 | proc_a  |      33 |      2 |      1 |    3/    23 |   0/    0 |   3/   10 |        0
+  3 | proc_a  |      34 |      2 |      1 |    3/    24 |   0/    0 |   3/   10 |        0
+  4 | proc_b  |      25 |      1 |      1 |    2/    21 |   0/    0 |   2/    4 |        0
+  5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
+  6 | multi   |      13 |      0 |      3 |    1/    10 |   0/    0 |   1/    3 |        0
+  7 | prot    |      13 |      0 |      0 |    1/    12 |   0/    0 |   1/    1 |        0
 ========================================
 ```
 
 ### Demanda - LRU - 24 Quadros (Sem Escassez)
 
 ```
-======================================
+========================================
   RELATORIO DE EXECUCAO DO SO MANCHA (T3)
 ========================================
+Escalonador: CIRCULAR (Round-Robin)
+Quantum: 4 tiques (40000 inst)
 Modo Pag: Por Demanda (Partes II/III)
 Algoritmo Subst: LRU (Envelhecimento)
 Limite Quadros: 24 quadros
-Quantum: 4 tiques
-Tempo total exec: 46 tiques
-Tempo ocioso:     0 tiques
-Processos criados:7
-Total preempcoes: 8
-Faltas de Pagina: 10
-Substituicoes:    0
-Escritas Disco:   0
 ----------------------------------------
-Contagem de Interrupcoes por Tipo:
-  [1] Protecao Seg:  1
-  [5] Falta Pagina:  10
-  [7] Syscalls:      287
-  [8] Console:       0
+METRICAS GERAIS DO SISTEMA:
+  Total proc criados: 7
+  Tempo total exec:   46 tiques de relogio
+  Tempo ocioso:       0 tiques de relogio
+  Total preempcoes:   8
+  Faltas de Pagina:   10
+  Substituicoes:      0
+  Escritas Disco:     0
+----------------------------------------
+INTERRUPCOES RECEBIDAS:
+  [0]  Boot:         1
+  [1]  Protecao Seg: 1
+  [5]  Falta Pagina: 10
+  [7]  Syscalls:     287
+  [8]  Console:      0
   [10] Relogio:      46
 ----------------------------------------
-Metricas Individuais por Processo:
-PID Prog   Ret  Preemp Faltas T.Pronto T.Exec
---- ----   ---  ------ ------ -------- ------
-1   init    46    2      3      32      11
-2   proc_a    40    2      1      29      11
-3   proc_a    43    3      1      31      12
-4   proc_b    27    1      1      22      5
-5   proc_io    15    0      1      13      2
-6   multi    17    0      3      14      3
-7   prot    17    0      0      15      2
+METRICAS POR PROCESSO:
+PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
+----+---------+---------+--------+--------+-------------+-----------+-----------+---------
+  1 | init    |      46 |      2 |      3 |    5/    32 |   2/    3 |   5/   11 |        0
+  2 | proc_a  |      40 |      2 |      1 |    3/    29 |   0/    0 |   3/   11 |        0
+  3 | proc_a  |      43 |      3 |      1 |    4/    31 |   0/    0 |   4/   12 |        0
+  4 | proc_b  |      27 |      1 |      1 |    2/    22 |   0/    0 |   2/    5 |        0
+  5 | proc_io |      15 |      0 |      1 |    1/    13 |   0/    0 |   1/    2 |        0
+  6 | multi   |      17 |      0 |      3 |    1/    14 |   0/    0 |   1/    3 |        0
+  7 | prot    |      17 |      0 |      0 |    1/    15 |   0/    0 |   1/    2 |        0
 ========================================
 ```
 
 ### Demanda - FIFO - 24 Quadros (Sem Escassez)
 
 ```
-======================================
+========================================
   RELATORIO DE EXECUCAO DO SO MANCHA (T3)
 ========================================
+Escalonador: CIRCULAR (Round-Robin)
+Quantum: 4 tiques (40000 inst)
 Modo Pag: Por Demanda (Partes II/III)
 Algoritmo Subst: FIFO
 Limite Quadros: 24 quadros
-Quantum: 4 tiques
-Tempo total exec: 35 tiques
-Tempo ocioso:     0 tiques
-Processos criados:7
-Total preempcoes: 6
-Faltas de Pagina: 10
-Substituicoes:    0
-Escritas Disco:   0
 ----------------------------------------
-Contagem de Interrupcoes por Tipo:
-  [1] Protecao Seg:  1
-  [5] Falta Pagina:  10
-  [7] Syscalls:      287
-  [8] Console:       0
+METRICAS GERAIS DO SISTEMA:
+  Total proc criados: 7
+  Tempo total exec:   35 tiques de relogio
+  Tempo ocioso:       0 tiques de relogio
+  Total preempcoes:   6
+  Faltas de Pagina:   10
+  Substituicoes:      0
+  Escritas Disco:     0
+----------------------------------------
+INTERRUPCOES RECEBIDAS:
+  [0]  Boot:         1
+  [1]  Protecao Seg: 1
+  [5]  Falta Pagina: 10
+  [7]  Syscalls:     287
+  [8]  Console:      0
   [10] Relogio:      35
 ----------------------------------------
-Metricas Individuais por Processo:
-PID Prog   Ret  Preemp Faltas T.Pronto T.Exec
---- ----   ---  ------ ------ -------- ------
-1   init    35    1      3      13      8
-2   proc_a    33    2      1      23      10
-3   proc_a    33    2      1      24      9
-4   proc_b    25    1      1      21      4
-5   proc_io    13    0      1      13      0
-6   multi    13    0      3      10      3
-7   prot    13    0      0      12      1
+METRICAS POR PROCESSO:
+PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
+----+---------+---------+--------+--------+-------------+-----------+-----------+---------
+  1 | init    |      35 |      1 |      3 |    3/    13 |   1/   14 |   3/    8 |        0
+  2 | proc_a  |      33 |      2 |      1 |    3/    23 |   0/    0 |   3/   10 |        0
+  3 | proc_a  |      33 |      2 |      1 |    3/    24 |   0/    0 |   3/    9 |        0
+  4 | proc_b  |      25 |      1 |      1 |    2/    21 |   0/    0 |   2/    4 |        0
+  5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
+  6 | multi   |      13 |      0 |      3 |    1/    10 |   0/    0 |   1/    3 |        0
+  7 | prot    |      13 |      0 |      0 |    1/    12 |   0/    0 |   1/    1 |        0
 ========================================
 ```
 
 ### Carga Completa (Parte I) - 24 Quadros
 
 ```
-======================================
+========================================
   RELATORIO DE EXECUCAO DO SO MANCHA (T3)
 ========================================
+Escalonador: CIRCULAR (Round-Robin)
+Quantum: 4 tiques (40000 inst)
 Modo Pag: Carga Completa (Parte I)
 Algoritmo Subst: LRU (Envelhecimento)
 Limite Quadros: 24 quadros
-Quantum: 4 tiques
-Tempo total exec: 43 tiques
-Tempo ocioso:     0 tiques
-Processos criados:7
-Total preempcoes: 7
-Faltas de Pagina: 0
-Substituicoes:    0
-Escritas Disco:   0
 ----------------------------------------
-Contagem de Interrupcoes por Tipo:
-  [1] Protecao Seg:  1
-  [5] Falta Pagina:  0
-  [7] Syscalls:      287
-  [8] Console:       0
+METRICAS GERAIS DO SISTEMA:
+  Total proc criados: 7
+  Tempo total exec:   43 tiques de relogio
+  Tempo ocioso:       0 tiques de relogio
+  Total preempcoes:   7
+  Faltas de Pagina:   0
+  Substituicoes:      0
+  Escritas Disco:     0
+----------------------------------------
+INTERRUPCOES RECEBIDAS:
+  [0]  Boot:         1
+  [1]  Protecao Seg: 1
+  [5]  Falta Pagina: 0
+  [7]  Syscalls:     287
+  [8]  Console:      0
   [10] Relogio:      43
 ----------------------------------------
-Metricas Individuais por Processo:
-PID Prog   Ret  Preemp Faltas T.Pronto T.Exec
---- ----   ---  ------ ------ -------- ------
-1   init    43    2      0      29      12
-2   proc_a    38    2      0      28      10
-3   proc_a    40    2      0      29      11
-4   proc_b    27    1      0      22      5
-5   proc_io    14    0      0      13      1
-6   multi    16    0      0      13      3
-7   prot    16    0      0      15      1
+METRICAS POR PROCESSO:
+PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
+----+---------+---------+--------+--------+-------------+-----------+-----------+---------
+  1 | init    |      43 |      2 |      0 |    4/    29 |   1/    2 |   4/   12 |        0
+  2 | proc_a  |      38 |      2 |      0 |    3/    28 |   0/    0 |   3/   10 |        0
+  3 | proc_a  |      40 |      2 |      0 |    3/    29 |   0/    0 |   3/   11 |        0
+  4 | proc_b  |      27 |      1 |      0 |    2/    22 |   0/    0 |   2/    5 |        0
+  5 | proc_io |      14 |      0 |      0 |    1/    13 |   0/    0 |   1/    1 |        0
+  6 | multi   |      16 |      0 |      0 |    1/    13 |   0/    0 |   1/    3 |        0
+  7 | prot    |      16 |      0 |      0 |    1/    15 |   0/    0 |   1/    1 |        0
 ========================================
 ```

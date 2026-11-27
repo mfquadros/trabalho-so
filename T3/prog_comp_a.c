@@ -2,8 +2,6 @@
 
 void atraso_a(void);
 
-// A funcao principal DEVE ser a primeira funcao implementada no modulo,
-// posicionando o ponto de entrada no endereco virtual 0 sob paginacao.
 void main_comp_a(void)
 {
     int k;

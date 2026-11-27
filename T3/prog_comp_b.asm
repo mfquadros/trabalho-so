@@ -22,21 +22,21 @@ _f_main_comp_b:
 	add sp, 2
 	ld r0, 0
 	st r0, (bp+-2)
-_L28bf9072_4:
+_L847a76ca_4:
 	ld r0, (bp+-2)
 	push r0
 	ld r0, 5
 	ld r1, r0
 	pop r0
 	cmp r0, r1
-	jmpc lt, _L28bf9072_6
+	jmpc lt, _L847a76ca_6
 	ld r0, 0
-	jmp _L28bf9072_7
-_L28bf9072_6:
+	jmp _L847a76ca_7
+_L847a76ca_6:
 	ld r0, 1
-_L28bf9072_7:
+_L847a76ca_7:
 	cmp r0, 0
-	jmpc eq, _L28bf9072_5
+	jmpc eq, _L847a76ca_5
 	ld r0, 91
 	push r0
 	call _f_so_escreve
@@ -74,8 +74,8 @@ _L28bf9072_7:
 	pop r0
 	add r0, r1
 	st r0, (bp+-2)
-	jmp _L28bf9072_4
-_L28bf9072_5:
+	jmp _L847a76ca_4
+_L847a76ca_5:
 	ld r0, 10
 	push r0
 	call _f_so_escreve
@@ -93,21 +93,21 @@ _f_atraso_b:
 	sub sp, 2
 	ld r0, 0
 	st r0, (bp+-2)
-_L28bf9072_12:
+_L847a76ca_12:
 	ld r0, (bp+-2)
 	push r0
 	ld r0, 400
 	ld r1, r0
 	pop r0
 	cmp r0, r1
-	jmpc lt, _L28bf9072_14
+	jmpc lt, _L847a76ca_14
 	ld r0, 0
-	jmp _L28bf9072_15
-_L28bf9072_14:
+	jmp _L847a76ca_15
+_L847a76ca_14:
 	ld r0, 1
-_L28bf9072_15:
+_L847a76ca_15:
 	cmp r0, 0
-	jmpc eq, _L28bf9072_13
+	jmpc eq, _L847a76ca_13
 	ld r0, (bp+-2)
 	push r0
 	ld r0, 1
@@ -115,8 +115,8 @@ _L28bf9072_15:
 	pop r0
 	add r0, r1
 	st r0, (bp+-2)
-	jmp _L28bf9072_12
-_L28bf9072_13:
+	jmp _L847a76ca_12
+_L847a76ca_13:
 	ld sp, bp
 	pop bp
 	ret

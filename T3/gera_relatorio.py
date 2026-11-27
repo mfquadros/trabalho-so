@@ -87,7 +87,7 @@ try:
 
         # Executa no runner headless com limite de 15M instruções
         cmd = ["./sim_batch", "so.mob", "disco.img", "15000000", "X"]
-        res_exec = subprocess.run(cmd, cwd=t3_dir, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        res_exec = subprocess.run(cmd, cwd=t3_dir, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8", errors="replace")
 
         stdout = res_exec.stdout
         stderr = res_exec.stderr
@@ -110,8 +110,8 @@ try:
         m_faltas = re.search(r'Faltas de Pagina:\s+(\d+)', stdout)
         m_subst = re.search(r'Substituicoes:\s+(\d+)', stdout)
         m_preemp = re.search(r'Total preempcoes:\s+(\d+)', stdout)
-        m_procs = re.search(r'Processos criados:\s*(\d+)', stdout)
-        m_int1 = re.search(r'\[1\] Protecao Seg:\s+(\d+)', stdout)
+        m_procs = re.search(r'(?:Processos criados|Total proc criados):\s*(\d+)', stdout)
+        m_int1 = re.search(r'\[1\]\s+Protecao Seg:\s+(\d+)', stdout)
 
         if m_tempo: t_total = int(m_tempo.group(1))
         if m_faltas: n_faltas = int(m_faltas.group(1))
@@ -121,8 +121,8 @@ try:
         if m_int1: int1 = int(m_int1.group(1))
 
         # Tabela de processos individuais
-        rel_pos = stdout.find("RELATORIO DE EXECUCAO DO SO")
-        rel_completo = stdout[rel_pos - 41:].strip() if rel_pos != -1 else ""
+        rel_pos = stdout.find("========================================")
+        rel_completo = stdout[rel_pos:].strip() if rel_pos != -1 else ""
 
         resultados.append({
             "cenario": c,
@@ -140,9 +140,13 @@ try:
         print(f"    -> Concluiu: {'SIM' if concluiu else 'NÃO'} | Passos: {passos} | Faltas: {n_faltas} | Subst: {n_subst}")
 
 finally:
-    # Restaura so.h original
+    # Restaura so.h original e recompila so.mob limpo
     with open(so_h_path, "w") as f:
         f.write(orig_so_h)
+    so_asm = os.path.join(t3_dir, "so.asm")
+    so_mob = os.path.join(t3_dir, "so.mob")
+    if os.path.exists(so_asm): os.remove(so_asm)
+    if os.path.exists(so_mob): os.remove(so_mob)
     subprocess.run(["make", "so.mob"], cwd=t3_dir, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 # ==============================================================================

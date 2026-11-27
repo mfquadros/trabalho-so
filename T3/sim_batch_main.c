@@ -1,7 +1,3 @@
-/* sim_batch_main.c -- runner headless do simulador Mancha com suporte a disco (T3).
- *
- * Uso: ./sim_batch <arquivo.mob> [imagem_disco] [max_instrucoes] [string_entrada]
- */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -38,13 +34,13 @@ int main(int argc, char **argv)
     const char *entrada = "X\n";
 
     if (argc >= 3) {
-        // Se o 2º argumento terminar em .img, é o arquivo de disco
+
         if (strstr(argv[2], ".img") != NULL) {
             disco_arquivo = argv[2];
             if (argc >= 4) max_inst = atol(argv[3]);
             if (argc >= 5) entrada = argv[4];
         } else {
-            // Se for número, é max_inst
+
             max_inst = atol(argv[2]);
             if (argc >= 4) entrada = argv[3];
         }
@@ -54,13 +50,11 @@ int main(int argc, char **argv)
     disp_t *disp = disp_cria(mem);
     cpu_t  *cpu  = cpu_cria(mem, disp);
 
-    // Monta o disco simulado na unidade 0
     char erro[256];
     if (!disp_monta_disco(disp, 0, disco_arquivo, erro, sizeof(erro))) {
         fprintf(stderr, "aviso: nao foi possivel montar disco '%s': %s\n", disco_arquivo, erro);
     }
 
-    // Carrega o binario executavel do kernel
     simbolo_t *simbolos = NULL;
     if (!obj_carrega(mob_arquivo, mem, &simbolos, erro, sizeof(erro))) {
         fprintf(stderr, "erro ao carregar '%s': %s\n", mob_arquivo, erro);
@@ -68,7 +62,6 @@ int main(int argc, char **argv)
     }
     obj_libera_simbolos(simbolos);
 
-    // Injeta entrada no console para o processo de I/O
     if (entrada) {
         for (const char *p = entrada; *p; p++) {
             console_poe_entrada(disp, (unsigned char)*p);
@@ -83,7 +76,6 @@ int main(int argc, char **argv)
         cpu_executa_1(cpu);
         passos++;
 
-        // Exibe saida do console em tempo real
         int tam = 0;
         const char *saida = console_saida(disp, &tam);
         if (tam > 0) {
@@ -93,7 +85,6 @@ int main(int argc, char **argv)
         }
     }
 
-    // Esvazia buffer residual
     int tam = 0;
     const char *saida = console_saida(disp, &tam);
     if (tam > 0) {

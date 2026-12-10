@@ -23,8 +23,10 @@ struct Metricas metricas;
 void proc_init(void);
 
 // Declaracao de funcoes internas
+/* so_muda_estado: Centraliza as transições de estado (e os tempos em cada estado, para o relatório). Só enfileira na fila de prontos no modo CIRCULAR, para não deixar entradas obsoletas nos outros modos. */
 void so_muda_estado(int proc_idx, int novo_estado);
 int  so_escolhe_proximo(void);
+/* so_salva_quadro / so_restaura_quadro: Copiam as 16 palavras do contexto: salva leva do quadro da interrupção para o PCB; restaura traz do PCB de volta. São o mecanismo da troca de contexto. */
 void so_salva_quadro(int proc_idx, int *origem);
 void so_restaura_quadro(int proc_idx, int *destino);
 int  bios_console_disponivel(void);
@@ -32,6 +34,7 @@ int  bios_console_le(void);
 
 // ------------------------------------------------------------- Fila circular
 
+/* fila_inicializa: Zera a fila circular de prontos. Sem zerar, o primeiro retira devolve um índice inválido. */
 void fila_inicializa(void)
 {
     fila_inicio = 0;
@@ -39,6 +42,7 @@ void fila_inicializa(void)
     fila_n = 0;
 }
 
+/* fila_insere / fila_retira: Fila circular de prontos (insere no fim, retira do início): é a estrutura do Round-Robin. */
 void fila_insere(int proc_idx)
 {
     if (fila_n >= MAX_PROCESSOS) {
@@ -69,6 +73,7 @@ int fila_retira(void)
 
 // -------------------------------------------------------- Gerência de Processos
 
+/* so_cria_proc_interno: Nasce um processo sem paginação: aloca pilha estática de 128 palavras, aponta ip para entry_point e configura SR com S=0 e I=0 (modo usuário). */
 int so_cria_proc_interno(int entry_point)
 {
     int slot;
@@ -133,6 +138,7 @@ int so_cria_proc_interno(int entry_point)
     return p->pid;
 }
 
+/* so_muda_estado: Centraliza as transições de estado (e os tempos em cada estado, para o relatório). Só enfileira na fila de prontos no modo CIRCULAR, para não deixar entradas obsoletas nos outros modos. */
 void so_muda_estado(int proc_idx, int novo_estado)
 {
     struct Processo *p;
@@ -182,6 +188,7 @@ void so_muda_estado(int proc_idx, int novo_estado)
 
 // ------------------------------------------------------------- Escalonador
 
+/* so_escolhe_proximo: O escalonador: SIMPLES roda o primeiro processo sem trocar; CIRCULAR tira o primeiro da fila de prontos (Round-Robin); PRIORIDADE varre a tabela e pega o de menor prioridade, desempatando circularmente. Decide quem roda; a troca é feita pelo despachante. */
 int so_escolhe_proximo(void)
 {
     int i;
@@ -242,6 +249,7 @@ int so_escolhe_proximo(void)
 
 // ----------------------------------------------------- Cópia de Contexto
 
+/* so_salva_quadro / so_restaura_quadro: Copiam as 16 palavras do contexto: salva leva do quadro da interrupção para o PCB; restaura traz do PCB de volta. São o mecanismo da troca de contexto. */
 void so_salva_quadro(int proc_idx, int *origem)
 {
     int i;
@@ -266,6 +274,7 @@ void so_restaura_quadro(int proc_idx, int *destino)
     }
 }
 
+/* so_restaura_atual: Restaura o quadro do processo atual, para quando a interrupção não troca de processo. */
 void so_restaura_atual(int *quadro_destino)
 {
     if (processo_atual >= 0) {
@@ -275,6 +284,7 @@ void so_restaura_atual(int *quadro_destino)
 
 // ------------------------------------------------ Tratamento de Pendências (Parte II)
 
+/* so_trata_pendencias: Polling de E/S: verifica o console e acorda um processo bloqueado em SO_LE por chamada. Sem isso, quem leu do console dormiria para sempre. */
 void so_trata_pendencias(void)
 {
     int i;
@@ -315,6 +325,7 @@ void so_trata_pendencias(void)
 
 // ------------------------------------------------ Tique do Relógio (Parte III)
 
+/* so_tique_relogio: Coração da preempção: a cada tique (1.000 inst.) incrementa o tempo e decrementa o quantum; zerou, preempta e escolhe o próximo (atualizando a prioridade no modo PRIORIDADE). No modo SIMPLES retorna antes de preemptar. */
 void so_tique_relogio(int *quadro)
 {
     int atual;
@@ -381,6 +392,7 @@ void so_tique_relogio(int *quadro)
 
 // ------------------------------------------------ Despacho de Chamadas de Sistema
 
+/* so_trata_syscall: Porta de entrada do usuário ao kernel (trap 7, número em r0): 1 LE, 2 ESCREVE, 3 CRIA_PROC (r1 = endereço da função), 4 MATA_PROC (acordando quem esperava), 5 ESPERA_PROC. */
 int so_trata_syscall(int *quadro, int num, int arg1, int arg2)
 {
     int atual;
@@ -567,6 +579,7 @@ int so_trata_syscall(int *quadro, int num, int arg1, int arg2)
 
 // ------------------------------------------------ Inicialização do SO
 
+/* so_inicializa: Boot do kernel: zera a tabela de processos e a fila de prontos e cria o proc_init (PID 1). Sem isso não há SO. */
 void so_inicializa(int *quadro_boot)
 {
     int i;
@@ -617,6 +630,7 @@ void so_inicializa(int *quadro_boot)
 
 // ------------------------------------------------ Funções de Impressão do Kernel (para relatório)
 
+/* k_print_str / k_puts / k_nova_linha / k_linha_igual / k_linha_traco / k_print_dec / k_print_campo: Helpers de impressão do kernel (o kernel não tem printf): escrevem na console via porta de E/S; k_print_campo alinha as colunas do relatório. */
 void k_print_str(char *s)
 {
     while (*s != 0) {
@@ -703,6 +717,7 @@ void k_print_campo(int v, int largura)
     k_print_dec(v);
 }
 
+/* so_imprime_relatorio: Relatório final do init: processos criados, tempo total, tempo ocioso, interrupções por tipo, preempções, retorno e tempos por estado. É a evidência de que o sistema fez o que diz que fez. */
 void so_imprime_relatorio(void)
 {
     int i;

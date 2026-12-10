@@ -3,6 +3,7 @@
 void print_rotulo_init(void);
 void print_pid(int val);
 
+/* main_init: Primeiro e último processo: cria os 6 filhos, espera todos com SO_ESPERA_PROC e imprime o relatório final. */
 void main_init(void)
 {
     int pid_a1;

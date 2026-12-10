@@ -94,21 +94,21 @@ _f_fase1:
 	st r0, (bp+-2)
 	ld r0, 0
 	st r0, (bp+-4)
-_L69683dd5_4:
+_L23987050_4:
 	ld r0, (bp+-4)
 	push r0
 	ld r0, 10
 	ld r1, r0
 	pop r0
 	cmp r0, r1
-	jmpc lt, _L69683dd5_6
+	jmpc lt, _L23987050_6
 	ld r0, 0
-	jmp _L69683dd5_7
-_L69683dd5_6:
+	jmp _L23987050_7
+_L23987050_6:
 	ld r0, 1
-_L69683dd5_7:
+_L23987050_7:
 	cmp r0, 0
-	jmpc eq, _L69683dd5_5
+	jmpc eq, _L23987050_5
 	ld r0, (bp+-2)
 	push r0
 	ld r0, (bp+-4)
@@ -123,8 +123,8 @@ _L69683dd5_7:
 	pop r0
 	add r0, r1
 	st r0, (bp+-4)
-	jmp _L69683dd5_4
-_L69683dd5_5:
+	jmp _L23987050_4
+_L23987050_5:
 	ld sp, bp
 	pop bp
 	ret
@@ -160,21 +160,21 @@ _f_fase2:
 	st r0, (bp+-2)
 	ld r0, 0
 	st r0, (bp+-4)
-_L69683dd5_12:
+_L23987050_12:
 	ld r0, (bp+-4)
 	push r0
 	ld r0, 8
 	ld r1, r0
 	pop r0
 	cmp r0, r1
-	jmpc lt, _L69683dd5_14
+	jmpc lt, _L23987050_14
 	ld r0, 0
-	jmp _L69683dd5_15
-_L69683dd5_14:
+	jmp _L23987050_15
+_L23987050_14:
 	ld r0, 1
-_L69683dd5_15:
+_L23987050_15:
 	cmp r0, 0
-	jmpc eq, _L69683dd5_13
+	jmpc eq, _L23987050_13
 	ld r0, (bp+-2)
 	push r0
 	ld r0, (bp+-2)
@@ -189,8 +189,8 @@ _L69683dd5_15:
 	pop r0
 	add r0, r1
 	st r0, (bp+-4)
-	jmp _L69683dd5_12
-_L69683dd5_13:
+	jmp _L23987050_12
+_L23987050_13:
 	ld sp, bp
 	pop bp
 	ret
@@ -226,21 +226,21 @@ _f_fase3:
 	st r0, (bp+-2)
 	ld r0, 0
 	st r0, (bp+-4)
-_L69683dd5_20:
+_L23987050_20:
 	ld r0, (bp+-4)
 	push r0
 	ld r0, 300
 	ld r1, r0
 	pop r0
 	cmp r0, r1
-	jmpc lt, _L69683dd5_22
+	jmpc lt, _L23987050_22
 	ld r0, 0
-	jmp _L69683dd5_23
-_L69683dd5_22:
+	jmp _L23987050_23
+_L23987050_22:
 	ld r0, 1
-_L69683dd5_23:
+_L23987050_23:
 	cmp r0, 0
-	jmpc eq, _L69683dd5_21
+	jmpc eq, _L23987050_21
 	ld r0, (bp+-2)
 	push r0
 	ld r0, 1
@@ -255,8 +255,8 @@ _L69683dd5_23:
 	pop r0
 	add r0, r1
 	st r0, (bp+-4)
-	jmp _L69683dd5_20
-_L69683dd5_21:
+	jmp _L23987050_20
+_L23987050_21:
 	ld sp, bp
 	pop bp
 	ret
@@ -292,21 +292,21 @@ _f_fase4:
 	st r0, (bp+-4)
 	ld r0, 0
 	st r0, (bp+-2)
-_L69683dd5_28:
+_L23987050_28:
 	ld r0, (bp+-2)
 	push r0
 	ld r0, 10
 	ld r1, r0
 	pop r0
 	cmp r0, r1
-	jmpc lt, _L69683dd5_30
+	jmpc lt, _L23987050_30
 	ld r0, 0
-	jmp _L69683dd5_31
-_L69683dd5_30:
+	jmp _L23987050_31
+_L23987050_30:
 	ld r0, 1
-_L69683dd5_31:
+_L23987050_31:
 	cmp r0, 0
-	jmpc eq, _L69683dd5_29
+	jmpc eq, _L23987050_29
 	ld r0, (bp+-4)
 	push r0
 	ld r0, (bp+-2)
@@ -321,8 +321,8 @@ _L69683dd5_31:
 	pop r0
 	add r0, r1
 	st r0, (bp+-2)
-	jmp _L69683dd5_28
-_L69683dd5_29:
+	jmp _L23987050_28
+_L23987050_29:
 	ld sp, bp
 	pop bp
 	ret

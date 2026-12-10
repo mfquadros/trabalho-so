@@ -41,12 +41,14 @@ int so_disco_escreve_bloco(int setor_linear, int endereco_fisico);
 
 // ------------------------------------------------------------- Fila Circular
 
+/* fila_inicializa: Zera a fila circular de prontos. Sem zerar, o primeiro retira devolve um índice inválido. */
 void fila_inicializa(void) {
   fila_inicio = 0;
   fila_fim = 0;
   fila_n = 0;
 }
 
+/* fila_insere / fila_retira: Fila circular de prontos (insere no fim, retira do início): é a estrutura do Round-Robin. */
 void fila_insere(int proc_idx) {
   if (fila_n >= MAX_PROCESSOS)
     return;
@@ -71,8 +73,7 @@ int fila_retira(void) {
 
 // -------------------------------------------------------- Gerência de Disco
 
-// Mapeia em qual setor inicial e quantas páginas de 512 bytes cada binário
-// ocupa no disco.img
+/* disco_inicializa_programas: Monta o mapa dos programas no disco: init nos setores 0-2, comp_a no 3, comp_b no 4, io no 5, multipage nos 6-8, protecao no 9. É por aqui que a criação e a demanda sabem onde ler cada programa. */
 void disco_inicializa_programas(void) {
   n_programas = 6;
 
@@ -147,8 +148,7 @@ void disco_inicializa_programas(void) {
   tabela_programas[5].nome[4] = 0;
 }
 
-// Converte endereço de setor linear para coordenadas físicas (face, trilha,
-// setor) e lê 512 bytes
+/* so_disco_le_bloco: Lê um setor (512 B) do disco para um endereço físico, via BIOS. Toda página que sai do disco passa por aqui. */
 int so_disco_le_bloco(int setor_linear, int endereco_fisico) {
   int face;
   int trilha;
@@ -166,8 +166,7 @@ int so_disco_le_bloco(int setor_linear, int endereco_fisico) {
   return so_disco_le_setor(face, trilha, setor, endereco_fisico);
 }
 
-// Converte setor linear para (face, trilha, setor) e grava 512 bytes da RAM no
-// disco (swap)
+/* so_disco_escreve_bloco: Escreve um setor de volta no disco (write-back de página modificada). Nunca é chamado na prática: só código é vítima e código nunca é modificado, por isso Escritas Disco é 0. */
 int so_disco_escreve_bloco(int setor_linear, int endereco_fisico) {
   int face;
   int trilha;
@@ -188,7 +187,7 @@ int so_disco_escreve_bloco(int setor_linear, int endereco_fisico) {
 // -------------------------------------------------- Gerência de Memória e
 // Substituição
 
-// Inicializa o pool de quadros físicos livres
+/* memoria_inicializa: Zera o mapa de quadros, as idades e as tabelas de páginas. Sem zerar, o sistema acha que não tem quadro livre desde o boot. */
 void memoria_inicializa(void) {
   int i;
   contador_ordem_fifo = 0;
@@ -205,7 +204,7 @@ void memoria_inicializa(void) {
   }
 }
 
-// Localiza o índice na tabela de processos a partir de um PID
+/* procura_slot_por_pid: Acha o slot de um processo dado o PID. O PID é serial, não é o índice da tabela, por isso é preciso buscar. */
 int procura_slot_por_pid(int pid) {
   int i;
   i = 0;
@@ -218,8 +217,7 @@ int procura_slot_por_pid(int pid) {
   return -1;
 }
 
-// Seleciona um quadro de código ocupado para ser substituído quando a memória
-// está cheia
+/* escolhe_quadro_vitima: Substituição de páginas (só quadros de código): FIFO pega o de menor ordem de inserção; LRU pega o de menor idade (aging). Marca a entrada do dono original como ausente. Write-back nunca dispara: código é tipo 1, nunca modificado. */
 int escolhe_quadro_vitima(void) {
   int i;
   int vitima;
@@ -259,8 +257,7 @@ int escolhe_quadro_vitima(void) {
   return vitima;
 }
 
-// Aloca um quadro físico livre ou expulsa uma página vítima se todos estiverem
-// ocupados
+/* quadro_aloca: Entrega um quadro físico livre (a partir do 80) ou -1 se não houver. Inicializa idade em 0x4000 (15 bits, pois o mcc não tem unsigned) e a ordem de inserção. É o único lugar que entrega memória física. */
 int quadro_aloca(int pid, int slot_proc, int pag_virtual, int eh_dados) {
   int i;
   int slot_pool;
@@ -345,7 +342,7 @@ int quadro_aloca(int pid, int slot_proc, int pag_virtual, int eh_dados) {
   return PRIMEIRO_QUADRO_USUARIO + slot_pool;
 }
 
-// Libera todos os quadros físicos pertencentes a um processo quando ele morre
+/* quadro_libera_todos: Devolve quadros ao mapa de livres. Sem liberar, a memória esgota e nenhum processo novo nasce. */
 void quadro_libera_todos(int pid) {
   int i;
   i = 0;
@@ -366,8 +363,7 @@ void quadro_libera_todos(int pid) {
 // -------------------------------------------------------- Gerência de
 // Processos
 
-// Cria um novo processo a partir de um prog_id do disco, configurando sua
-// tabela de páginas e MMU
+/* so_cria_proc_interno: Nasce um processo com paginação: cria tabela de 256 entradas, aloca quadros de código (tipo 1, só leitura) e 1 de dados (tipo 3), aponta s4 para a tabela nova, ip=0, sp=512. Cada processo começa no virtual 0 com quadros físicos próprios: é o isolamento do T3. Em modo por demanda, o código começa ausente (tipo 0); os dados sempre são alocados aqui. */
 int so_cria_proc_interno(int prog_id) {
   int slot;
   int i;
@@ -529,8 +525,7 @@ int so_cria_proc_interno(int prog_id) {
   return p->pid;
 }
 
-// Encerra um processo, devolve seus quadros físicos ao pool e acorda quem o
-// esperava
+/* so_mata_proc_interno: Morre um processo: devolve os quadros, destrói a tabela e acorda quem esperava por ele (SO_ESPERA_PROC), registrando t_desbloqueou para a Resp.Med. */
 void so_mata_proc_interno(int slot) {
   struct Processo *p;
   int pid_morto;
@@ -579,8 +574,7 @@ void so_mata_proc_interno(int slot) {
 // ------------------------------------------------ Tratadores de Exceção de
 // Memória
 
-// Tratador da Interrupção 5 (falta de página): carrega página de código sob
-// demanda ou mata se ilegal
+/* so_trata_pagina_ausente: Handler da Int 5 (demanda, só de código): entrada tipo 0 e página dentro do programa -> aloca quadro (ou rouba vítima), lê o setor do disco, preenche como tipo 1 e retorna com rete para repetir a instrução. Entrada com tipo != 0 -> falta em dados: mata o processo, pois o endereço do dado não foi preservado e a instrução não pode ser repetida. */
 int so_trata_pagina_ausente(int *quadro, int ip_falta) {
   struct Processo *p;
   struct ProgramaDisco *prog;
@@ -701,8 +695,7 @@ int so_trata_pagina_ausente(int *quadro, int ip_falta) {
   return 0;
 }
 
-// Tratador da Interrupção 1: encerra processo que tentou escrever em área de
-// código (tipo 1)
+/* so_trata_violacao_protecao: Escrita em página tipo 1 (código) em modo usuário gera Int 1: imprime a violação e mata só o processo faltoso. É a prova de que a proteção funciona sem derrubar o sistema. */
 void so_trata_violacao_protecao(int *quadro, int ip_falta) {
   struct Processo *p;
   int slot;
@@ -737,6 +730,7 @@ void so_trata_violacao_protecao(int *quadro, int ip_falta) {
 
 // ------------------------------------------------ Escalonamento e Relógio
 
+/* so_muda_estado: Centraliza as transições de estado (e os tempos em cada estado, para o relatório). Só enfileira na fila de prontos no modo CIRCULAR, para não deixar entradas obsoletas nos outros modos. */
 void so_muda_estado(int proc_idx, int novo_estado) {
   struct Processo *p;
   int delta;
@@ -777,6 +771,7 @@ void so_muda_estado(int proc_idx, int novo_estado) {
   }
 }
 
+/* so_escolhe_proximo: O escalonador: SIMPLES roda o primeiro processo sem trocar; CIRCULAR tira o primeiro da fila de prontos (Round-Robin); PRIORIDADE varre a tabela e pega o de menor prioridade, desempatando circularmente. Decide quem roda; a troca é feita pelo despachante. */
 int so_escolhe_proximo(void) {
   int i;
   int proc_idx;
@@ -838,6 +833,7 @@ int so_escolhe_proximo(void) {
   return -1;
 }
 
+/* so_salva_quadro / so_restaura_quadro: Copiam as 16 palavras do contexto: salva leva do quadro da interrupção para o PCB; restaura traz do PCB de volta. São o mecanismo da troca de contexto (inclusive de s4, a tabela de páginas). */
 void so_salva_quadro(int proc_idx, int *origem) {
   int i;
   i = 0;
@@ -856,12 +852,14 @@ void so_restaura_quadro(int proc_idx, int *destino) {
   }
 }
 
+/* so_restaura_atual: Restaura o quadro do processo atual, para quando a interrupção não troca de processo. */
 void so_restaura_atual(int *quadro_destino) {
   if (processo_atual != -1) {
     so_restaura_quadro(processo_atual, quadro_destino);
   }
 }
 
+/* so_trata_pendencias: Polling de E/S: verifica o console e acorda um processo bloqueado em SO_LE por chamada. Sem isso, quem leu do console dormiria para sempre. */
 void so_trata_pendencias(void) {
   int i;
   int c;
@@ -890,8 +888,7 @@ void so_trata_pendencias(void) {
   }
 }
 
-// Tratador da interrupção 10 (timer): executa envelhecimento LRU (aging) e
-// preempção Round-Robin
+/* so_tique_relogio: Coração da preempção: a cada tique (10.000 inst.) incrementa o tempo, faz o aging dos quadros (idade>>1 & 0x3FFF, +0x4000 se acessado) e decrementa o quantum; zerou, preempta e escolhe o próximo. No modo SIMPLES retorna antes de preemptar. */
 void so_tique_relogio(int *quadro) {
   int proximo;
   int i;
@@ -984,6 +981,7 @@ void so_tique_relogio(int *quadro) {
 // ------------------------------------------------ Chamadas de Sistema
 // (Syscalls)
 
+/* so_trata_syscall: Porta de entrada do usuário ao kernel (trap 7, número em r0): 1 LE, 2 ESCREVE, 3 CRIA_PROC (r1 = id do programa no disco), 4 MATA_PROC, 5 ESPERA_PROC. */
 int so_trata_syscall(int *quadro, int num, int arg1, int arg2) {
   int slot;
   int proximo;
@@ -1090,6 +1088,7 @@ int so_trata_syscall(int *quadro, int num, int arg1, int arg2) {
 
 // ------------------------------------------------ Inicialização do SO
 
+/* so_inicializa: Boot do kernel: zera a tabela de processos e o mapa de quadros, instala os handlers de Int 1 e Int 5 e cria o init (PID 1). Sem isso não há SO. */
 void so_inicializa(int *quadro_boot) {
   int i;
   int pid_init;
@@ -1145,6 +1144,7 @@ void so_inicializa(int *quadro_boot) {
 // ------------------------------------------------ Funções de Impressão e
 // Relatório
 
+/* so_print_str / so_puts / so_nova_linha / so_print_dec / k_print_campo / k_print_str_campo: Helpers de impressão do kernel (o kernel não tem printf): escrevem na console via porta de E/S; os k_print_*_campo alinham as colunas do relatório. */
 void so_print_str(char *s) {
   while (*s != 0) {
     so_escreve_caractere(*s);
@@ -1231,6 +1231,7 @@ void k_print_str_campo(char *s, int largura) {
   }
 }
 
+/* so_imprime_relatorio: Relatório final do init: processos criados, tempo total, tempo ocioso, interrupções por tipo, preempções, retorno e tempos por estado. É a evidência de que o sistema fez o que diz que fez. */
 void so_imprime_relatorio(void) {
   int i;
   struct Processo *p;

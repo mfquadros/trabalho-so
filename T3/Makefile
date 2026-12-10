@@ -69,7 +69,7 @@ prog_protecao.bin: prog_protecao.mob
 	$(MOB2BIN) $< 512 $@
 
 swap.bin:
-	dd if=/dev/zero of=swap.bin bs=512 count=16 2>/dev/null
+	dd if=/dev/zero of=swap.bin bs=512 count=32 2>/dev/null
 
 disco.img: $(PROGRAMAS_BIN) swap.bin
 	cat prog_init.bin prog_comp_a.bin prog_comp_b.bin prog_io.bin prog_multipage.bin prog_protecao.bin swap.bin > $@
@@ -111,7 +111,7 @@ report: sim_batch
 	python3 gera_relatorio.py
 
 clean:
-	rm -f so.asm u_print.asm prog_init.asm prog_comp_a.asm prog_comp_b.asm prog_io.asm prog_multipage.asm prog_protecao.asm
+	rm -f so.asm prog_init.asm prog_comp_a.asm prog_comp_b.asm prog_io.asm prog_multipage.asm prog_protecao.asm
 	rm -f *.mob *.bin disco.img sim_batch swap.bin
 	rm -rf *.dSYM
 

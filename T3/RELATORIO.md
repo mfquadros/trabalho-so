@@ -22,21 +22,21 @@ A tabela abaixo resume os resultados obtidos com os 7 processos de teste executa
 
 | Cenário / Algoritmo | Quadros Usuário | Status | Faltas de Página | Substituições | Preempções | Tempo Total (tiques) | Instruções Simuladas |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Demanda - LRU - 4 Quadros | 4 | *Falhou (Sem Quadros)* | - | - | - | - | 15,000,000 |
-| Demanda - LRU - 5 Quadros | 5 | *Falhou (Sem Quadros)* | 51 | 50 | 7 | 30 | 396,742 |
-| Demanda - LRU - 6 Quadros | 6 | **Concluiu** | 47 | 37 | 8 | 45 | 564,321 |
-| Demanda - LRU - 7 Quadros | 7 | **Concluiu** | 67 | 58 | 9 | 46 | 597,871 |
-| Demanda - LRU - 8 Quadros | 8 | **Concluiu** | 34 | 25 | 9 | 45 | 564,425 |
-| Demanda - FIFO - 8 Quadros | 8 | **Concluiu** | 21 | 12 | 7 | 37 | 488,647 |
-| Demanda - LRU - 10 Quadros | 10 | **Concluiu** | 25 | 16 | 9 | 45 | 568,216 |
-| Demanda - FIFO - 10 Quadros | 10 | **Concluiu** | 19 | 10 | 7 | 38 | 489,812 |
-| Demanda - LRU - 12 Quadros | 12 | **Concluiu** | 20 | 11 | 9 | 46 | 572,386 |
-| Demanda - FIFO - 12 Quadros | 12 | **Concluiu** | 11 | 2 | 7 | 36 | 478,516 |
-| Demanda - LRU - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 8 | 44 | 554,343 |
-| Demanda - FIFO - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 6 | 36 | 475,968 |
-| Demanda - LRU - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 8 | 46 | 576,924 |
-| Demanda - FIFO - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 6 | 35 | 478,173 |
-| Carga Completa (Parte I) - 24 Quadros | 24 | **Concluiu** | 0 | 0 | 7 | 43 | 575,875 |
+| Demanda - LRU - 4 Quadros | 4 | **Concluiu** | 161 | 153 | 10 | 49 | 614,390 |
+| Demanda - LRU - 5 Quadros | 5 | *Falhou (Sem Quadros)* | 51 | 50 | 7 | 30 | 397,210 |
+| Demanda - LRU - 6 Quadros | 6 | **Concluiu** | 45 | 35 | 8 | 45 | 565,781 |
+| Demanda - LRU - 7 Quadros | 7 | **Concluiu** | 29 | 19 | 7 | 43 | 546,337 |
+| Demanda - LRU - 8 Quadros | 8 | **Concluiu** | 21 | 12 | 8 | 42 | 542,546 |
+| Demanda - FIFO - 8 Quadros | 8 | **Concluiu** | 21 | 12 | 7 | 38 | 490,471 |
+| Demanda - LRU - 10 Quadros | 10 | **Concluiu** | 18 | 9 | 8 | 44 | 553,499 |
+| Demanda - FIFO - 10 Quadros | 10 | **Concluiu** | 19 | 10 | 7 | 38 | 491,393 |
+| Demanda - LRU - 12 Quadros | 12 | **Concluiu** | 14 | 5 | 8 | 43 | 554,416 |
+| Demanda - FIFO - 12 Quadros | 12 | **Concluiu** | 11 | 2 | 7 | 37 | 480,006 |
+| Demanda - LRU - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 8 | 44 | 557,938 |
+| Demanda - FIFO - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 6 | 36 | 477,269 |
+| Demanda - LRU - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 8 | 44 | 577,211 |
+| Demanda - FIFO - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 7 | 37 | 481,374 |
+| Carga Completa (Parte I) - 24 Quadros | 24 | **Concluiu** | 0 | 0 | 8 | 45 | 586,811 |
 
 ---
 
@@ -44,29 +44,27 @@ A tabela abaixo resume os resultados obtidos com os 7 processos de teste executa
 
 Conforme solicitado explicitamente na **Parte III** das instruções, determinou-se experimentalmente o número mínimo de quadros de usuário que permite a conclusão de todos os processos de teste:
 
-- **Com 4 quadros**: A execução **falha** (thrashing: o sistema não avança além de 15M instruções simuladas).
-  - *Explicação*: Há 7 processos concorrentes. Cada um requer ao menos 1 quadro fixo de dados/pilha (insubstituível no hardware Mancha). Com apenas 4 quadros, é impossível sequer manter os dados de todos os processos — alguns jamais chegam a executar.
-- **Com 5 quadros**: A execução **falha** (para em ~373K passos, sem `[INIT] FIM`).
-  - *Explicação*: Com 5 quadros e 7 processos, os dados de todos não cabem simultaneamente. O processo `prog_io` termina cedo liberando 1 quadro, mas esse quadro é insuficiente: ainda faltam quadros para manter código e dados dos processos longevos concorrentes. O sistema entra em estado de impasse progressivo.
-- **Com 6 quadros**: A execução **conclui com sucesso** — este é o **limite mínimo experimental**.
-  - *Explicação*: `prog_io` e `prog_protecao` terminam prematuramente (IO ao ler do console, Proteção ao violar proteção de memória), liberando seus quadros de dados. Com 6 quadros disponíveis, há momentos com quadros suficientes para todos os processos restantes manterem dados e ao menos 1 quadro de código circular via substituição.
-- **Com 7 e 8 quadros**: A execução **conclui com sucesso** (7 quadros apresenta mais faltas que 8 devido a thrashing intermediário).
-- **Com 16+ quadros**: Substituições cessam (0 substituições) — o *working set* completo de código cabe na memória física.
+- **Com 4 quadros**: Parte dos processos filhos falha logo em `SO_CRIA_PROC` (por falta de quadros de dados), e apenas o subconjunto que coube em memória executa até o fim (161 faltas, 153 substituições).
+- **Com 5 quadros**: A execução **falha** (para em ~397K passos sem concluir todos os filhos).
+  - *Explicação*: Com 5 quadros, 5 processos concorrentes retêm todos os 5 quadros para suas páginas fixas de dados/pilha, restando 0 quadros para código quando precisam alternar.
+- **Com 6 quadros**: Todos os 7 processos **concluem com sucesso** (`[INIT] FIM`, 45 faltas, 35 substituições) — este é o **limite mínimo experimental** para execução completa.
+  - *Explicação*: `prog_io` e `prog_protecao` terminam cedo (IO ao ler do console, Proteção ao violar proteção de memória), liberando seus quadros de dados e permitindo que os processos restantes compartilhem pelo menos 1 quadro de código via substituição.
+- **Com 7 e 8 quadros**: A execução **conclui com sucesso** (7 quadros: 29 faltas / 19 subst; 8 quadros: 21 faltas / 12 subst).
+- **Com 16+ quadros**: Substituições cessam (0 substituições, apenas 10 faltas frias) — o *working set* completo de código cabe na memória física.
 
 ---
 
 ## 4. Comparativo FIFO vs LRU por Envelhecimento (Aging)
 
-Ao comparar os dois algoritmos sob diferentes restrições de quadros, observam-se as seguintes conclusões fundamentais:
+Ao comparar os dois algoritmos sob diferentes restrições de quadros, observam-se os seguintes resultados experimentais:
 
-1. **Comportamento em Escassez Severa (8 e 10 Quadros)**:
-   - Em 8 quadros (onde há apenas 1 quadro de código disponível para 7 processos), tanto o FIFO quanto o LRU sofrem substituições frequentes a cada troca de contexto de processo.
-   - O **LRU** apresenta melhor adaptação na preservação de páginas recentemente acessadas por processos em laços computacionais intensivos (como `prog_comp_a` e `prog_multipage`), mantendo a estabilidade de execução.
-   - O **FIFO**, por selecionar estritamente pela ordem de alocação sem considerar reusos, sofre a clássica penalidade de descartar páginas frequentes se elas foram carregadas há mais tempo.
+1. **Comportamento sob Escassez (8, 10 e 12 Quadros)**:
+   - **8 quadros**: Ambos empatam com **21 faltas de página** e **12 substituições**, pois a escassez extrema força substituições frequentes a cada troca de contexto.
+   - **10 quadros**: O **LRU** obtém vantagem leve (**18 faltas / 9 substituições** contra **19 faltas / 10 substituições** no FIFO), preservando páginas de laços ativos.
+   - **12 quadros**: O **FIFO** apresenta menos faltas (**11 faltas / 2 substituições** contra **14 faltas / 5 substituições** no LRU). Isso ocorre porque a amostragem de aging no relógio ocorre apenas 1 vez a cada tique de 10.000 instruções — uma janela temporal grosseira em que páginas de `prog_multipage` podem perder bits de idade entre preempções.
 
 2. **Convergência com Memória Suficiente (16 e 24 Quadros)**:
-   - A partir de 16 quadros, o número de substituições cai para **0** tanto em FIFO quanto em LRU.
-   - Com quadros suficientes para abrigar todo o conjunto de trabalho (*working set*) de código dos processos ativos simultâneos, cada página do disco é carregada apenas uma vez (apenas faltas frias), eliminando qualquer divergência entre os algoritmos.
+   - A partir de 16 quadros, o número de substituições cai para **0** tanto em FIFO quanto em LRU (apenas **10 faltas frias**, uma por página de código efetivamente executada).
 
 ---
 
@@ -74,14 +72,16 @@ Ao comparar os dois algoritmos sob diferentes restrições de quadros, observam-
 
 | Métrica | Carga Completa (Parte I) | Carregamento por Demanda (Parte II/III) |
 |---|:---:|:---:|
-| **Faltas de Página** | 0 | 34 (LRU - 8 quadros) |
-| **Quadros Mínimos Requeridos** | 18 quadros | 8 quadros |
+| **Faltas de Página** | 0 | 21 (LRU/FIFO - 8 quadros) |
+| **Quadros Mínimos Requeridos** | 18 quadros | 6 quadros |
 | **Tempo de Boot / Criação** | Alto (lê todos os setores de antemão) | Quase instantâneo (carrega sob demanda) |
 | **Proteção por Hardware** | Sim (tipo 1 em código, tipo 3 em dados) | Sim (tipo 1 em código sob demanda, tipo 3 em dados) |
-| **Tolerância a Escassez** | Inviável se memória < soma dos programas | Altamente resiliente (executa mesmo com 1 quadro de código) |
+| **Tolerância a Escassez** | Inviável se memória < soma dos programas | Altamente resiliente (executa mesmo com 6 quadros) |
 
-A **Carga Completa** requer que toda a memória necessária para todos os processos esteja fisicamente presente no momento do `so_cria_proc`. Se não houver quadros para todas as páginas de código e dados, o processo não pode sequer ser criado.
-Por outro lado, o **Carregamento por Demanda com Substituição** permite executar um sistema com requisitos de código muito superiores à memória física disponível, trazendo do disco apenas o que é efetivamente executado.
+A **Carga Completa** requer que toda a memória necessária para todos os processos esteja fisicamente presente no momento do `so_cria_proc`. Se não houver quadros para todas as páginas de código e dados, o processo não pode ser criado.
+Por outro lado, o **Carregamento por Demanda com Substituição** permite executar um sistema com requisitos de código superiores à memória física disponível, trazendo do disco apenas o que é efetivamente executado.
+
+> **Nota sobre Write-Back (`Escritas Disco: 0`)**: O caminho de swap-out para páginas modificadas (`tipo 3`) está implementado em `quadro_aloca()` com área de swap livre de colisão (32 setores, `10 + slot * 4 + pag`). Contudo, como a CPU Mancha não preserva o endereço virtual em faltas de dados, `escolhe_quadro_vitima()` restringe a substituição a páginas de código (`eh_dados == 0`, sempre `tipo 1` somente leitura e íntegras no disco). Assim, o write-back só seria acionado em hardware com suporte a falta de página de dados.
 
 ---
 
@@ -111,7 +111,45 @@ Por outro lado, o **Carregamento por Demanda com Substituição** permite execut
 
 ### Demanda - LRU - 4 Quadros
 
-> Processo não concluiu normalmente (encerrado após 15,000,000 instruções com esgotamento de memória).
+```
+========================================
+  RELATORIO DE EXECUCAO DO SO MANCHA (T3)
+========================================
+Escalonador: CIRCULAR (Round-Robin)
+Quantum: 4 tiques (40000 inst)
+Modo Pag: Por Demanda (Partes II/III)
+Algoritmo Subst: LRU (Envelhecimento)
+Limite Quadros: 4 quadros
+----------------------------------------
+METRICAS GERAIS DO SISTEMA:
+  Total proc criados: 7
+  Tempo total exec:   49 tiques de relogio
+  Tempo ocioso:       0 tiques de relogio
+  Total preempcoes:   10
+  Faltas de Pagina:   161
+  Substituicoes:      153
+  Escritas Disco:     0
+----------------------------------------
+INTERRUPCOES RECEBIDAS:
+  [0]  Boot:         1
+  [1]  Protecao Seg: 1
+  [5]  Falta Pagina: 161
+  [7]  Syscalls:     261
+  [8]  Console:      0
+  [10] Relogio:      49
+----------------------------------------
+METRICAS POR PROCESSO:
+PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
+----+---------+---------+--------+--------+-------------+-----------+-----------+---------
+  1 | init    |      49 |      4 |     85 |    6/    24 |   1/    7 |   6/   18 |        0
+  2 | proc_a  |      16 |      1 |      2 |    2/    12 |   0/    0 |   2/    4 |        0
+  3 | proc_a  |      25 |      2 |      3 |    3/    17 |   0/    0 |   3/    8 |        0
+  4 | proc_b  |      15 |      1 |      2 |    2/     9 |   0/    0 |   2/    6 |        0
+  5 | proc_io |       5 |      0 |      1 |    1/     3 |   0/    0 |   1/    2 |        0
+  6 | multi   |      15 |      2 |     67 |    3/     4 |   0/    0 |   3/   11 |        0
+  7 | prot    |       5 |      0 |      1 |    1/     5 |   0/    0 |   1/    0 |        0
+========================================
+```
 
 ### Demanda - LRU - 5 Quadros
 
@@ -138,7 +176,7 @@ INTERRUPCOES RECEBIDAS:
   [0]  Boot:         1
   [1]  Protecao Seg: 0
   [5]  Falta Pagina: 51
-  [7]  Syscalls:     155
+  [7]  Syscalls:     153
   [8]  Console:      0
   [10] Relogio:      30
 ----------------------------------------
@@ -170,14 +208,14 @@ METRICAS GERAIS DO SISTEMA:
   Tempo total exec:   45 tiques de relogio
   Tempo ocioso:       0 tiques de relogio
   Total preempcoes:   8
-  Faltas de Pagina:   47
-  Substituicoes:      37
+  Faltas de Pagina:   45
+  Substituicoes:      35
   Escritas Disco:     0
 ----------------------------------------
 INTERRUPCOES RECEBIDAS:
   [0]  Boot:         1
   [1]  Protecao Seg: 1
-  [5]  Falta Pagina: 47
+  [5]  Falta Pagina: 45
   [7]  Syscalls:     287
   [8]  Console:      0
   [10] Relogio:      45
@@ -185,11 +223,11 @@ INTERRUPCOES RECEBIDAS:
 METRICAS POR PROCESSO:
 PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
 ----+---------+---------+--------+--------+-------------+-----------+-----------+---------
-  1 | init    |      45 |      3 |     35 |    5/    29 |   1/    0 |   5/   16 |        0
+  1 | init    |      45 |      3 |     33 |    5/    29 |   1/    0 |   5/   16 |        0
   2 | proc_a  |      36 |      2 |      3 |    3/    26 |   0/    0 |   3/   10 |        0
   3 | proc_a  |      37 |      2 |      3 |    3/    27 |   0/    0 |   3/   10 |        0
   4 | proc_b  |      27 |      1 |      2 |    2/    22 |   0/    0 |   2/    5 |        0
-  5 | proc_io |      13 |      0 |      1 |    1/    12 |   0/    0 |   1/    1 |        0
+  5 | proc_io |      12 |      0 |      1 |    1/    11 |   0/    0 |   1/    1 |        0
   6 | multi   |       9 |      0 |      3 |    1/     6 |   0/    0 |   1/    3 |        0
   7 | prot    |       2 |      0 |      0 |    1/     2 |   0/    0 |   1/    0 |        0
 ========================================
@@ -209,31 +247,31 @@ Limite Quadros: 7 quadros
 ----------------------------------------
 METRICAS GERAIS DO SISTEMA:
   Total proc criados: 7
-  Tempo total exec:   46 tiques de relogio
+  Tempo total exec:   43 tiques de relogio
   Tempo ocioso:       0 tiques de relogio
-  Total preempcoes:   9
-  Faltas de Pagina:   67
-  Substituicoes:      58
+  Total preempcoes:   7
+  Faltas de Pagina:   29
+  Substituicoes:      19
   Escritas Disco:     0
 ----------------------------------------
 INTERRUPCOES RECEBIDAS:
   [0]  Boot:         1
   [1]  Protecao Seg: 1
-  [5]  Falta Pagina: 67
+  [5]  Falta Pagina: 29
   [7]  Syscalls:     287
   [8]  Console:      0
-  [10] Relogio:      46
+  [10] Relogio:      43
 ----------------------------------------
 METRICAS POR PROCESSO:
 PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
 ----+---------+---------+--------+--------+-------------+-----------+-----------+---------
-  1 | init    |      46 |      3 |     37 |    4/    33 |   0/    0 |   4/   13 |        0
-  2 | proc_a  |      39 |      2 |      3 |    3/    29 |   0/    0 |   3/   10 |        0
-  3 | proc_a  |      40 |      2 |      3 |    3/    30 |   0/    0 |   3/   10 |        0
+  1 | init    |      43 |      2 |     16 |    4/    28 |   1/    3 |   4/   12 |        4
+  2 | proc_a  |      38 |      2 |      3 |    3/    27 |   0/    0 |   3/   11 |        0
+  3 | proc_a  |      40 |      2 |      3 |    3/    29 |   0/    0 |   3/   11 |        0
   4 | proc_b  |      27 |      1 |      2 |    2/    22 |   0/    0 |   2/    5 |        0
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
-  6 | multi   |      27 |      1 |     21 |    2/    20 |   0/    0 |   2/    7 |        0
-  7 | prot    |      12 |      0 |      0 |    1/    11 |   0/    0 |   1/    1 |        0
+  6 | multi   |      14 |      0 |      3 |    1/    11 |   0/    0 |   1/    3 |        0
+  7 | prot    |       9 |      0 |      1 |    1/     8 |   0/    0 |   1/    1 |        0
 ========================================
 ```
 
@@ -251,31 +289,31 @@ Limite Quadros: 8 quadros
 ----------------------------------------
 METRICAS GERAIS DO SISTEMA:
   Total proc criados: 7
-  Tempo total exec:   45 tiques de relogio
+  Tempo total exec:   42 tiques de relogio
   Tempo ocioso:       0 tiques de relogio
-  Total preempcoes:   9
-  Faltas de Pagina:   34
-  Substituicoes:      25
+  Total preempcoes:   8
+  Faltas de Pagina:   21
+  Substituicoes:      12
   Escritas Disco:     0
 ----------------------------------------
 INTERRUPCOES RECEBIDAS:
   [0]  Boot:         1
   [1]  Protecao Seg: 1
-  [5]  Falta Pagina: 34
+  [5]  Falta Pagina: 21
   [7]  Syscalls:     287
   [8]  Console:      0
-  [10] Relogio:      45
+  [10] Relogio:      42
 ----------------------------------------
 METRICAS POR PROCESSO:
 PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
 ----+---------+---------+--------+--------+-------------+-----------+-----------+---------
-  1 | init    |      45 |      2 |      7 |    4/    25 |   1/    9 |   4/   11 |        0
-  2 | proc_a  |      43 |      3 |      4 |    4/    30 |   0/    0 |   4/   13 |        0
-  3 | proc_a  |      39 |      2 |      3 |    3/    29 |   0/    0 |   3/   10 |        0
+  1 | init    |      42 |      2 |      8 |    4/    25 |   1/    6 |   4/   11 |        0
+  2 | proc_a  |      40 |      3 |      3 |    4/    27 |   0/    0 |   4/   13 |        0
+  3 | proc_a  |      38 |      2 |      3 |    3/    29 |   0/    0 |   3/    9 |        0
   4 | proc_b  |      27 |      1 |      2 |    2/    22 |   0/    0 |   2/    5 |        0
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
-  6 | multi   |      25 |      1 |     17 |    2/    19 |   0/    0 |   2/    6 |        0
-  7 | prot    |      14 |      0 |      0 |    1/    14 |   0/    0 |   1/    0 |        0
+  6 | multi   |      14 |      0 |      3 |    1/    11 |   0/    0 |   1/    3 |        0
+  7 | prot    |      14 |      0 |      1 |    1/    13 |   0/    0 |   1/    1 |        0
 ========================================
 ```
 
@@ -293,7 +331,7 @@ Limite Quadros: 8 quadros
 ----------------------------------------
 METRICAS GERAIS DO SISTEMA:
   Total proc criados: 7
-  Tempo total exec:   37 tiques de relogio
+  Tempo total exec:   38 tiques de relogio
   Tempo ocioso:       0 tiques de relogio
   Total preempcoes:   7
   Faltas de Pagina:   21
@@ -306,14 +344,14 @@ INTERRUPCOES RECEBIDAS:
   [5]  Falta Pagina: 21
   [7]  Syscalls:     287
   [8]  Console:      0
-  [10] Relogio:      37
+  [10] Relogio:      38
 ----------------------------------------
 METRICAS POR PROCESSO:
 PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
 ----+---------+---------+--------+--------+-------------+-----------+-----------+---------
-  1 | init    |      37 |      2 |      8 |    4/    25 |   1/    1 |   4/   11 |        0
-  2 | proc_a  |      34 |      2 |      3 |    3/    25 |   0/    0 |   3/    9 |        0
-  3 | proc_a  |      34 |      2 |      3 |    3/    25 |   0/    0 |   3/    9 |        0
+  1 | init    |      38 |      2 |      8 |    4/    25 |   1/    2 |   4/   11 |        1
+  2 | proc_a  |      35 |      2 |      3 |    3/    25 |   0/    0 |   3/   10 |        0
+  3 | proc_a  |      35 |      2 |      3 |    3/    26 |   0/    0 |   3/    9 |        0
   4 | proc_b  |      26 |      1 |      2 |    2/    22 |   0/    0 |   2/    4 |        0
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
   6 | multi   |      14 |      0 |      3 |    1/    11 |   0/    0 |   1/    3 |        0
@@ -335,31 +373,31 @@ Limite Quadros: 10 quadros
 ----------------------------------------
 METRICAS GERAIS DO SISTEMA:
   Total proc criados: 7
-  Tempo total exec:   45 tiques de relogio
+  Tempo total exec:   44 tiques de relogio
   Tempo ocioso:       0 tiques de relogio
-  Total preempcoes:   9
-  Faltas de Pagina:   25
-  Substituicoes:      16
+  Total preempcoes:   8
+  Faltas de Pagina:   18
+  Substituicoes:      9
   Escritas Disco:     0
 ----------------------------------------
 INTERRUPCOES RECEBIDAS:
   [0]  Boot:         1
   [1]  Protecao Seg: 1
-  [5]  Falta Pagina: 25
+  [5]  Falta Pagina: 18
   [7]  Syscalls:     287
   [8]  Console:      0
-  [10] Relogio:      45
+  [10] Relogio:      44
 ----------------------------------------
 METRICAS POR PROCESSO:
 PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
 ----+---------+---------+--------+--------+-------------+-----------+-----------+---------
-  1 | init    |      45 |      2 |      3 |    4/    25 |   1/   10 |   4/   10 |        0
-  2 | proc_a  |      44 |      3 |      3 |    4/    30 |   0/    0 |   4/   14 |        0
-  3 | proc_a  |      39 |      2 |      3 |    3/    29 |   0/    0 |   3/   10 |        0
+  1 | init    |      44 |      2 |      7 |    4/    26 |   1/    7 |   4/   11 |        0
+  2 | proc_a  |      42 |      3 |      2 |    4/    29 |   0/    0 |   4/   13 |        0
+  3 | proc_a  |      40 |      2 |      2 |    3/    30 |   0/    0 |   3/   10 |        0
   4 | proc_b  |      27 |      1 |      2 |    2/    22 |   0/    0 |   2/    5 |        0
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
-  6 | multi   |      25 |      1 |     13 |    2/    19 |   0/    0 |   2/    6 |        0
-  7 | prot    |      14 |      0 |      0 |    1/    14 |   0/    0 |   1/    0 |        0
+  6 | multi   |      14 |      0 |      3 |    1/    11 |   0/    0 |   1/    3 |        0
+  7 | prot    |      15 |      0 |      1 |    1/    13 |   0/    0 |   1/    2 |        0
 ========================================
 ```
 
@@ -395,7 +433,7 @@ INTERRUPCOES RECEBIDAS:
 METRICAS POR PROCESSO:
 PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
 ----+---------+---------+--------+--------+-------------+-----------+-----------+---------
-  1 | init    |      38 |      2 |      8 |    4/    25 |   1/    2 |   4/   11 |        0
+  1 | init    |      38 |      2 |      8 |    4/    25 |   1/    2 |   4/   11 |        1
   2 | proc_a  |      35 |      2 |      2 |    3/    25 |   0/    0 |   3/   10 |        0
   3 | proc_a  |      35 |      2 |      2 |    3/    26 |   0/    0 |   3/    9 |        0
   4 | proc_b  |      26 |      1 |      2 |    2/    22 |   0/    0 |   2/    4 |        0
@@ -419,31 +457,31 @@ Limite Quadros: 12 quadros
 ----------------------------------------
 METRICAS GERAIS DO SISTEMA:
   Total proc criados: 7
-  Tempo total exec:   46 tiques de relogio
+  Tempo total exec:   43 tiques de relogio
   Tempo ocioso:       0 tiques de relogio
-  Total preempcoes:   9
-  Faltas de Pagina:   20
-  Substituicoes:      11
+  Total preempcoes:   8
+  Faltas de Pagina:   14
+  Substituicoes:      5
   Escritas Disco:     0
 ----------------------------------------
 INTERRUPCOES RECEBIDAS:
   [0]  Boot:         1
   [1]  Protecao Seg: 1
-  [5]  Falta Pagina: 20
+  [5]  Falta Pagina: 14
   [7]  Syscalls:     287
   [8]  Console:      0
-  [10] Relogio:      46
+  [10] Relogio:      43
 ----------------------------------------
 METRICAS POR PROCESSO:
 PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
 ----+---------+---------+--------+--------+-------------+-----------+-----------+---------
-  1 | init    |      46 |      2 |      3 |    4/    25 |   1/   10 |   4/   11 |        0
-  2 | proc_a  |      44 |      3 |      2 |    4/    30 |   0/    0 |   4/   14 |        0
-  3 | proc_a  |      39 |      2 |      1 |    3/    29 |   0/    0 |   3/   10 |        0
-  4 | proc_b  |      27 |      1 |      1 |    2/    22 |   0/    0 |   2/    5 |        0
+  1 | init    |      43 |      2 |      4 |    4/    25 |   1/    7 |   4/   11 |        0
+  2 | proc_a  |      41 |      3 |      2 |    4/    28 |   0/    0 |   4/   13 |        0
+  3 | proc_a  |      39 |      2 |      2 |    3/    29 |   0/    0 |   3/   10 |        0
+  4 | proc_b  |      27 |      1 |      2 |    2/    22 |   0/    0 |   2/    5 |        0
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
-  6 | multi   |      25 |      1 |     12 |    2/    19 |   0/    0 |   2/    6 |        0
-  7 | prot    |      14 |      0 |      0 |    1/    14 |   0/    0 |   1/    0 |        0
+  6 | multi   |      15 |      0 |      3 |    1/    12 |   0/    0 |   1/    3 |        0
+  7 | prot    |      14 |      0 |      0 |    1/    13 |   0/    0 |   1/    1 |        0
 ========================================
 ```
 
@@ -461,7 +499,7 @@ Limite Quadros: 12 quadros
 ----------------------------------------
 METRICAS GERAIS DO SISTEMA:
   Total proc criados: 7
-  Tempo total exec:   36 tiques de relogio
+  Tempo total exec:   37 tiques de relogio
   Tempo ocioso:       0 tiques de relogio
   Total preempcoes:   7
   Faltas de Pagina:   11
@@ -474,12 +512,12 @@ INTERRUPCOES RECEBIDAS:
   [5]  Falta Pagina: 11
   [7]  Syscalls:     287
   [8]  Console:      0
-  [10] Relogio:      36
+  [10] Relogio:      37
 ----------------------------------------
 METRICAS POR PROCESSO:
 PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
 ----+---------+---------+--------+--------+-------------+-----------+-----------+---------
-  1 | init    |      36 |      2 |      4 |    4/    25 |   1/    1 |   4/   10 |        0
+  1 | init    |      37 |      2 |      4 |    4/    25 |   1/    1 |   4/   11 |        1
   2 | proc_a  |      34 |      2 |      1 |    3/    25 |   0/    0 |   3/    9 |        0
   3 | proc_a  |      34 |      2 |      1 |    3/    25 |   0/    0 |   3/    9 |        0
   4 | proc_b  |      26 |      1 |      1 |    2/    22 |   0/    0 |   2/    4 |        0
@@ -521,8 +559,8 @@ INTERRUPCOES RECEBIDAS:
 METRICAS POR PROCESSO:
 PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
 ----+---------+---------+--------+--------+-------------+-----------+-----------+---------
-  1 | init    |      44 |      2 |      3 |    4/    26 |   1/    7 |   4/   11 |        0
-  2 | proc_a  |      42 |      3 |      1 |    4/    29 |   0/    0 |   4/   13 |        0
+  1 | init    |      44 |      2 |      3 |    4/    26 |   1/    8 |   4/   10 |        0
+  2 | proc_a  |      43 |      3 |      1 |    4/    29 |   0/    0 |   4/   14 |        0
   3 | proc_a  |      40 |      2 |      1 |    3/    30 |   0/    0 |   3/   10 |        0
   4 | proc_b  |      27 |      1 |      1 |    2/    22 |   0/    0 |   2/    5 |        0
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
@@ -563,7 +601,7 @@ INTERRUPCOES RECEBIDAS:
 METRICAS POR PROCESSO:
 PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
 ----+---------+---------+--------+--------+-------------+-----------+-----------+---------
-  1 | init    |      36 |      1 |      3 |    3/    14 |   1/   14 |   3/    8 |        0
+  1 | init    |      36 |      1 |      3 |    3/    14 |   1/   14 |   3/    8 |        2
   2 | proc_a  |      33 |      2 |      1 |    3/    23 |   0/    0 |   3/   10 |        0
   3 | proc_a  |      34 |      2 |      1 |    3/    24 |   0/    0 |   3/   10 |        0
   4 | proc_b  |      25 |      1 |      1 |    2/    21 |   0/    0 |   2/    4 |        0
@@ -587,7 +625,7 @@ Limite Quadros: 24 quadros
 ----------------------------------------
 METRICAS GERAIS DO SISTEMA:
   Total proc criados: 7
-  Tempo total exec:   46 tiques de relogio
+  Tempo total exec:   44 tiques de relogio
   Tempo ocioso:       0 tiques de relogio
   Total preempcoes:   8
   Faltas de Pagina:   10
@@ -600,18 +638,18 @@ INTERRUPCOES RECEBIDAS:
   [5]  Falta Pagina: 10
   [7]  Syscalls:     287
   [8]  Console:      0
-  [10] Relogio:      46
+  [10] Relogio:      44
 ----------------------------------------
 METRICAS POR PROCESSO:
 PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
 ----+---------+---------+--------+--------+-------------+-----------+-----------+---------
-  1 | init    |      46 |      2 |      3 |    5/    32 |   2/    3 |   5/   11 |        0
-  2 | proc_a  |      40 |      2 |      1 |    3/    29 |   0/    0 |   3/   11 |        0
-  3 | proc_a  |      43 |      3 |      1 |    4/    31 |   0/    0 |   4/   12 |        0
+  1 | init    |      44 |      2 |      3 |    5/    31 |   2/    3 |   5/   10 |        2
+  2 | proc_a  |      39 |      2 |      1 |    3/    28 |   0/    0 |   3/   11 |        0
+  3 | proc_a  |      42 |      3 |      1 |    4/    30 |   0/    0 |   4/   12 |        0
   4 | proc_b  |      27 |      1 |      1 |    2/    22 |   0/    0 |   2/    5 |        0
-  5 | proc_io |      15 |      0 |      1 |    1/    13 |   0/    0 |   1/    2 |        0
-  6 | multi   |      17 |      0 |      3 |    1/    14 |   0/    0 |   1/    3 |        0
-  7 | prot    |      17 |      0 |      0 |    1/    15 |   0/    0 |   1/    2 |        0
+  5 | proc_io |      14 |      0 |      1 |    1/    13 |   0/    0 |   1/    1 |        0
+  6 | multi   |      16 |      0 |      3 |    1/    13 |   0/    0 |   1/    3 |        0
+  7 | prot    |      16 |      0 |      0 |    1/    14 |   0/    0 |   1/    2 |        0
 ========================================
 ```
 
@@ -629,9 +667,9 @@ Limite Quadros: 24 quadros
 ----------------------------------------
 METRICAS GERAIS DO SISTEMA:
   Total proc criados: 7
-  Tempo total exec:   35 tiques de relogio
+  Tempo total exec:   37 tiques de relogio
   Tempo ocioso:       0 tiques de relogio
-  Total preempcoes:   6
+  Total preempcoes:   7
   Faltas de Pagina:   10
   Substituicoes:      0
   Escritas Disco:     0
@@ -642,18 +680,18 @@ INTERRUPCOES RECEBIDAS:
   [5]  Falta Pagina: 10
   [7]  Syscalls:     287
   [8]  Console:      0
-  [10] Relogio:      35
+  [10] Relogio:      37
 ----------------------------------------
 METRICAS POR PROCESSO:
 PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
 ----+---------+---------+--------+--------+-------------+-----------+-----------+---------
-  1 | init    |      35 |      1 |      3 |    3/    13 |   1/   14 |   3/    8 |        0
-  2 | proc_a  |      33 |      2 |      1 |    3/    23 |   0/    0 |   3/   10 |        0
-  3 | proc_a  |      33 |      2 |      1 |    3/    24 |   0/    0 |   3/    9 |        0
-  4 | proc_b  |      25 |      1 |      1 |    2/    21 |   0/    0 |   2/    4 |        0
+  1 | init    |      37 |      2 |      3 |    4/    25 |   1/    1 |   4/   11 |        1
+  2 | proc_a  |      34 |      2 |      1 |    3/    25 |   0/    0 |   3/    9 |        0
+  3 | proc_a  |      34 |      2 |      1 |    3/    25 |   0/    0 |   3/    9 |        0
+  4 | proc_b  |      26 |      1 |      1 |    2/    22 |   0/    0 |   2/    4 |        0
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
-  6 | multi   |      13 |      0 |      3 |    1/    10 |   0/    0 |   1/    3 |        0
-  7 | prot    |      13 |      0 |      0 |    1/    12 |   0/    0 |   1/    1 |        0
+  6 | multi   |      14 |      0 |      3 |    1/    11 |   0/    0 |   1/    3 |        0
+  7 | prot    |      14 |      0 |      0 |    1/    13 |   0/    0 |   1/    1 |        0
 ========================================
 ```
 
@@ -671,9 +709,9 @@ Limite Quadros: 24 quadros
 ----------------------------------------
 METRICAS GERAIS DO SISTEMA:
   Total proc criados: 7
-  Tempo total exec:   43 tiques de relogio
+  Tempo total exec:   45 tiques de relogio
   Tempo ocioso:       0 tiques de relogio
-  Total preempcoes:   7
+  Total preempcoes:   8
   Faltas de Pagina:   0
   Substituicoes:      0
   Escritas Disco:     0
@@ -684,14 +722,14 @@ INTERRUPCOES RECEBIDAS:
   [5]  Falta Pagina: 0
   [7]  Syscalls:     287
   [8]  Console:      0
-  [10] Relogio:      43
+  [10] Relogio:      45
 ----------------------------------------
 METRICAS POR PROCESSO:
 PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med
 ----+---------+---------+--------+--------+-------------+-----------+-----------+---------
-  1 | init    |      43 |      2 |      0 |    4/    29 |   1/    2 |   4/   12 |        0
-  2 | proc_a  |      38 |      2 |      0 |    3/    28 |   0/    0 |   3/   10 |        0
-  3 | proc_a  |      40 |      2 |      0 |    3/    29 |   0/    0 |   3/   11 |        0
+  1 | init    |      45 |      2 |      0 |    5/    30 |   2/    3 |   5/   12 |        2
+  2 | proc_a  |      39 |      2 |      0 |    3/    28 |   0/    0 |   3/   11 |        0
+  3 | proc_a  |      42 |      3 |      0 |    4/    30 |   0/    0 |   4/   12 |        0
   4 | proc_b  |      27 |      1 |      0 |    2/    22 |   0/    0 |   2/    5 |        0
   5 | proc_io |      14 |      0 |      0 |    1/    13 |   0/    0 |   1/    1 |        0
   6 | multi   |      16 |      0 |      0 |    1/    13 |   0/    0 |   1/    3 |        0

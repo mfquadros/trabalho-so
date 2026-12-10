@@ -110,7 +110,7 @@ O registrador de supervisor `s4` aponta para a tabela de páginas ativa. Como el
    - Inicializa o contexto: `ip=0`, `sp=512` (topo da página de dados), `sr` com `S=0, P=1` e `s4 = &tabela_paginas`
 
 3. **Gerenciador de quadros físicos** (`quadros_pool` em `so.c`):
-   - Pool de quadros indexados a partir de `PRIMEIRO_QUADRO_USUARIO` (quadro 160)
+   - Pool de quadros indexados a partir de `PRIMEIRO_QUADRO_USUARIO` (quadro 80)
    - Bitmap/lista controlada por `struct QuadroInfo` com metadados de proprietário, página virtual e flags
    - `quadro_aloca()`: procura slot livre ou aciona substituição
    - `quadro_libera_todos()`: libera todos os quadros de um processo morto
@@ -143,7 +143,7 @@ O registrador de supervisor `s4` aponta para a tabela de páginas ativa. Como el
    - **Distingue falta legítima de ilegítima**: se `pag_virtual >= n_paginas_codigo`, é acesso fora dos limites do programa → processo terminado
    - **Falta legítima de código**: aloca um quadro, lê o setor correspondente do disco, preenche a entrada com tipo 1 (somente leitura) e retorna para que `rete` repita a instrução
 
-3. **Limitação do Mancha**: Em faltas de **dados**, o `ip` salvo aponta para a instrução seguinte (não para o operando que causou a falta), impossibilitando o carregamento por demanda de dados. Portanto, **apenas código é carregado sob demanda**; dados são sempre pré-alocados.
+3. **Limitação do Mancha**: Em faltas de **dados**, o `ip` salvo aponta para a instrução seguinte (não para o operando que causou a falta), impossibilitando o carregamento por demanda de dados. Portanto, **apenas código é carregado sob demanda**; dados são sempre pré-alocados. Caso uma falta de dados ocorra quando a instrução seguinte pertence a uma página de código já mapeada, `so_trata_pagina_ausente` detecta a inconsistência (`tipo != TIPO_AUSENTE`) e encerra o processo faltoso com diagnóstico, evitando que a instrução faltosa seja silenciosamente pulada. (Se a instrução seguinte cruzar para uma página de código ainda ausente, distinguir sem redecodificar a instrução anterior está fora do escopo do hardware.)
 
 > Modo ativo por padrão: `CONFIG_DEMAND_PAGING = MODO_POR_DEMANDA`
 
@@ -249,7 +249,7 @@ Cada programa é compilado **sem `.org`**, assumindo endereço virtual 0. O `mob
 | 5 | `prog_io` | 1 (512 B) | Leitura de console e escrita |
 | 6–8 | `prog_multipage` | 3 (1536 B) | Teste com múltiplas páginas de código |
 | 9 | `prog_protecao` | 1 (512 B) | Teste de violação: escrita em página de código |
-| 10–25 | swap | 16 setores | Área de swap para write-back de páginas sujas |
+| 10–41 | swap | 32 setores | Área de swap livre de colisão (`10 + slot * 4 + pag`) |
 
 > **Nota**: Os setores iniciais de cada programa são registrados em `tabela_programas[]` dentro de `disco_inicializa_programas()`.
 
@@ -357,11 +357,10 @@ T3/
 │
 ├── u_lib.h               # Header da biblioteca de syscalls (modo usuário)
 ├── u_lib.asm             # Implementação assembly das syscalls (trap 7)
-├── u_print.c             # Funções de impressão auxiliares (modo usuário)
 │
 ├── sim_batch_main.c      # Runner headless nativo com suporte a disco
 ├── disco.img             # Imagem de disco concatenada (programas + swap)
-├── swap.bin              # Área de swap (16 setores zerados)
+├── swap.bin              # Área de swap (32 setores zerados)
 │
 ├── *.asm                 # Arquivos .asm gerados pelo mcc (intermediários)
 ├── *.mob                 # Módulos objeto Mancha (intermediários)

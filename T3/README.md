@@ -160,10 +160,10 @@ O registrador de supervisor `s4` aponta para a tabela de páginas ativa. Como el
 - A vítima é o quadro com **menor** `ordem_insercao` (mais antigo)
 
 #### LRU por Envelhecimento (Aging)
-- Cada quadro mantém um contador `idade` (unsigned 16 bits)
+- Cada quadro mantém um contador `idade` (15 bits não-negativos no `int` de 16 bits do `mcc`)
 - A cada interrupção de relógio (`so_tique_relogio`):
-  1. Desloca `idade` um bit à direita
-  2. Se o bit de acesso (bit 13) da entrada da tabela de páginas estiver ligado, soma `0x8000` (bit mais significativo) à idade
+  1. Desloca `idade` um bit à direita com máscara `(idade >> 1) & 0x3FFF`
+  2. Se o bit de acesso (bit 13) da entrada da tabela de páginas estiver ligado, soma `0x4000` (bit mais significativo dos 15 bits) à idade
   3. Zera o bit de acesso na entrada
 - A vítima é o quadro com **menor** `idade` (menos recentemente usado)
 

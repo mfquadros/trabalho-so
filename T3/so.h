@@ -61,7 +61,7 @@
 #define CONFIG_MAX_QUADROS_USUARIO  8
 #endif
 
-// Quadros 0..79 (40 KB) ficam reservados para BIOS, vetor, kernel e tabelas de páginas
+// Quadros 0...79 (40 KB) ficam reservados para BIOS, vetor, kernel e tabelas de páginas
 #define PRIMEIRO_QUADRO_USUARIO     80
 
 // Estados e motivos de bloqueio do processo

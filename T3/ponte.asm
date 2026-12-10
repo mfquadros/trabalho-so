@@ -57,7 +57,7 @@ _kernel_inicio:
         add     sp, -32
         rete
 
-; ============================================ Handler da Interrupção 5 (Page Fault)
+; =========================================== Handler da Interrupção 5 (Page Fault)
 ; Disparado pela MMU quando o processo acessa uma página com tipo 0 (ausente).
 meu_handler_pagina_ausente:
         ld      r0, (sp+14)                 ; Lê o IP salvo no quadro (endereço exato da instrução que falhou)

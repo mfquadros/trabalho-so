@@ -22,21 +22,21 @@ A tabela abaixo resume os resultados obtidos com os 7 processos de teste executa
 
 | Cenário / Algoritmo | Quadros Usuário | Status | Faltas de Página | Substituições | Preempções | Tempo Total (tiques) | Instruções Simuladas |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Demanda - LRU - 4 Quadros | 4 | **Concluiu** | 161 | 153 | 10 | 49 | 614,390 |
-| Demanda - LRU - 5 Quadros | 5 | *Falhou (Sem Quadros)* | 51 | 50 | 7 | 30 | 397,210 |
-| Demanda - LRU - 6 Quadros | 6 | **Concluiu** | 45 | 35 | 8 | 45 | 565,781 |
-| Demanda - LRU - 7 Quadros | 7 | **Concluiu** | 29 | 19 | 7 | 43 | 546,337 |
-| Demanda - LRU - 8 Quadros | 8 | **Concluiu** | 21 | 12 | 8 | 42 | 542,546 |
-| Demanda - FIFO - 8 Quadros | 8 | **Concluiu** | 21 | 12 | 7 | 38 | 490,471 |
-| Demanda - LRU - 10 Quadros | 10 | **Concluiu** | 18 | 9 | 8 | 44 | 553,499 |
-| Demanda - FIFO - 10 Quadros | 10 | **Concluiu** | 19 | 10 | 7 | 38 | 491,393 |
-| Demanda - LRU - 12 Quadros | 12 | **Concluiu** | 14 | 5 | 8 | 43 | 554,416 |
-| Demanda - FIFO - 12 Quadros | 12 | **Concluiu** | 11 | 2 | 7 | 37 | 480,006 |
-| Demanda - LRU - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 8 | 44 | 557,938 |
-| Demanda - FIFO - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 6 | 36 | 477,269 |
-| Demanda - LRU - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 8 | 44 | 577,211 |
-| Demanda - FIFO - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 7 | 37 | 481,374 |
-| Carga Completa (Parte I) - 24 Quadros | 24 | **Concluiu** | 0 | 0 | 8 | 45 | 586,811 |
+| Demanda - LRU - 4 Quadros | 4 | **Concluiu** | 161 | 153 | 10 | 49 | 614,355 |
+| Demanda - LRU - 5 Quadros | 5 | *Falhou (Sem Quadros)* | 51 | 50 | 7 | 30 | 397,175 |
+| Demanda - LRU - 6 Quadros | 6 | **Concluiu** | 45 | 35 | 8 | 45 | 565,746 |
+| Demanda - LRU - 7 Quadros | 7 | **Concluiu** | 29 | 19 | 7 | 43 | 546,302 |
+| Demanda - LRU - 8 Quadros | 8 | **Concluiu** | 21 | 12 | 8 | 42 | 542,511 |
+| Demanda - FIFO - 8 Quadros | 8 | **Concluiu** | 21 | 12 | 7 | 38 | 490,436 |
+| Demanda - LRU - 10 Quadros | 10 | **Concluiu** | 18 | 9 | 8 | 44 | 553,464 |
+| Demanda - FIFO - 10 Quadros | 10 | **Concluiu** | 19 | 10 | 7 | 38 | 491,358 |
+| Demanda - LRU - 12 Quadros | 12 | **Concluiu** | 14 | 5 | 8 | 43 | 554,381 |
+| Demanda - FIFO - 12 Quadros | 12 | **Concluiu** | 11 | 2 | 7 | 37 | 479,971 |
+| Demanda - LRU - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 8 | 44 | 557,903 |
+| Demanda - FIFO - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 6 | 36 | 477,234 |
+| Demanda - LRU - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 8 | 44 | 577,176 |
+| Demanda - FIFO - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 7 | 37 | 481,339 |
+| Carga Completa (Parte I) - 24 Quadros | 24 | **Concluiu** | 0 | 0 | 8 | 45 | 586,776 |
 
 ---
 
@@ -148,7 +148,7 @@ PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) 
   5 | proc_io |       5 |      0 |      1 |    1/     3 |   0/    0 |   1/    2 |        0
   6 | multi   |      15 |      2 |     67 |    3/     4 |   0/    0 |   3/   11 |        0
   7 | prot    |       5 |      0 |      1 |    1/     5 |   0/    0 |   1/    0 |        0
-========================================
+=======================================
 ```
 
 ### Demanda - LRU - 5 Quadros
@@ -188,7 +188,7 @@ PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) 
   3 | proc_a  |      29 |      2 |      2 |    3/    15 |   0/    0 |   2/    8 |        0
   4 | proc_b  |      18 |      1 |      1 |    2/    12 |   0/    0 |   1/    4 |        0
   5 | proc_io |       1 |      0 |      0 |    1/     0 |   0/    0 |   0/    0 |        0
-========================================
+=======================================
 ```
 
 ### Demanda - LRU - 6 Quadros
@@ -230,7 +230,7 @@ PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) 
   5 | proc_io |      12 |      0 |      1 |    1/    11 |   0/    0 |   1/    1 |        0
   6 | multi   |       9 |      0 |      3 |    1/     6 |   0/    0 |   1/    3 |        0
   7 | prot    |       2 |      0 |      0 |    1/     2 |   0/    0 |   1/    0 |        0
-========================================
+=======================================
 ```
 
 ### Demanda - LRU - 7 Quadros
@@ -272,7 +272,7 @@ PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) 
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
   6 | multi   |      14 |      0 |      3 |    1/    11 |   0/    0 |   1/    3 |        0
   7 | prot    |       9 |      0 |      1 |    1/     8 |   0/    0 |   1/    1 |        0
-========================================
+=======================================
 ```
 
 ### Demanda - LRU - 8 Quadros
@@ -314,7 +314,7 @@ PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) 
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
   6 | multi   |      14 |      0 |      3 |    1/    11 |   0/    0 |   1/    3 |        0
   7 | prot    |      14 |      0 |      1 |    1/    13 |   0/    0 |   1/    1 |        0
-========================================
+=======================================
 ```
 
 ### Demanda - FIFO - 8 Quadros
@@ -356,7 +356,7 @@ PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) 
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
   6 | multi   |      14 |      0 |      3 |    1/    11 |   0/    0 |   1/    3 |        0
   7 | prot    |      13 |      0 |      1 |    1/    12 |   0/    0 |   1/    1 |        0
-========================================
+=======================================
 ```
 
 ### Demanda - LRU - 10 Quadros
@@ -398,7 +398,7 @@ PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) 
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
   6 | multi   |      14 |      0 |      3 |    1/    11 |   0/    0 |   1/    3 |        0
   7 | prot    |      15 |      0 |      1 |    1/    13 |   0/    0 |   1/    2 |        0
-========================================
+=======================================
 ```
 
 ### Demanda - FIFO - 10 Quadros
@@ -440,7 +440,7 @@ PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) 
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
   6 | multi   |      14 |      0 |      3 |    1/    11 |   0/    0 |   1/    3 |        0
   7 | prot    |      13 |      0 |      1 |    1/    12 |   0/    0 |   1/    1 |        0
-========================================
+=======================================
 ```
 
 ### Demanda - LRU - 12 Quadros
@@ -482,7 +482,7 @@ PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) 
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
   6 | multi   |      15 |      0 |      3 |    1/    12 |   0/    0 |   1/    3 |        0
   7 | prot    |      14 |      0 |      0 |    1/    13 |   0/    0 |   1/    1 |        0
-========================================
+=======================================
 ```
 
 ### Demanda - FIFO - 12 Quadros
@@ -524,7 +524,7 @@ PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) 
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
   6 | multi   |      14 |      0 |      3 |    1/    11 |   0/    0 |   1/    3 |        0
   7 | prot    |      14 |      0 |      0 |    1/    13 |   0/    0 |   1/    1 |        0
-========================================
+=======================================
 ```
 
 ### Demanda - LRU - 16 Quadros
@@ -566,7 +566,7 @@ PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) 
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
   6 | multi   |      15 |      0 |      3 |    1/    12 |   0/    0 |   1/    3 |        0
   7 | prot    |      15 |      0 |      0 |    1/    13 |   0/    0 |   1/    2 |        0
-========================================
+=======================================
 ```
 
 ### Demanda - FIFO - 16 Quadros
@@ -608,7 +608,7 @@ PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) 
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
   6 | multi   |      13 |      0 |      3 |    1/    10 |   0/    0 |   1/    3 |        0
   7 | prot    |      13 |      0 |      0 |    1/    12 |   0/    0 |   1/    1 |        0
-========================================
+=======================================
 ```
 
 ### Demanda - LRU - 24 Quadros (Sem Escassez)
@@ -650,7 +650,7 @@ PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) 
   5 | proc_io |      14 |      0 |      1 |    1/    13 |   0/    0 |   1/    1 |        0
   6 | multi   |      16 |      0 |      3 |    1/    13 |   0/    0 |   1/    3 |        0
   7 | prot    |      16 |      0 |      0 |    1/    14 |   0/    0 |   1/    2 |        0
-========================================
+=======================================
 ```
 
 ### Demanda - FIFO - 24 Quadros (Sem Escassez)
@@ -692,7 +692,7 @@ PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) 
   5 | proc_io |      13 |      0 |      1 |    1/    13 |   0/    0 |   1/    0 |        0
   6 | multi   |      14 |      0 |      3 |    1/    11 |   0/    0 |   1/    3 |        0
   7 | prot    |      14 |      0 |      0 |    1/    13 |   0/    0 |   1/    1 |        0
-========================================
+=======================================
 ```
 
 ### Carga Completa (Parte I) - 24 Quadros
@@ -734,5 +734,5 @@ PID | Prog    | Retorno | Preemp | Faltas | Pronto(v/t) | Bloq(v/t) | Exec(v/t) 
   5 | proc_io |      14 |      0 |      0 |    1/    13 |   0/    0 |   1/    1 |        0
   6 | multi   |      16 |      0 |      0 |    1/    13 |   0/    0 |   1/    3 |        0
   7 | prot    |      16 |      0 |      0 |    1/    15 |   0/    0 |   1/    1 |        0
-========================================
+=======================================
 ```

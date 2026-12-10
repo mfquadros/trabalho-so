@@ -1,19 +1,24 @@
 #include "so.h"
 
+// Tabela de processos (PCBs) e matriz com as tabelas de páginas (256 entradas por processo)
 struct Processo tab_processos[MAX_PROCESSOS];
 int tabelas_paginas[MAX_PROCESSOS][NUM_ENTRADAS_TABELA];
 
+// Fila circular FIFO para escalonamento Round-Robin
 int fila_prontos[MAX_PROCESSOS];
 int fila_inicio;
 int fila_fim;
 int fila_n;
 
+// Pool gerenciado de quadros físicos disponíveis para processos de usuário
 struct QuadroInfo quadros_pool[CONFIG_MAX_QUADROS_USUARIO];
-int contador_ordem_fifo;
+int contador_ordem_fifo;           // Contador global crescente para rastrear idade no FIFO
 
+// Catálogo dos programas pré-gravados no disco simulado
 struct ProgramaDisco tabela_programas[MAX_PROGRAMAS];
 int n_programas;
 
+// Estado global do kernel
 int processo_atual;
 int proximo_pid;
 int escalonador_tipo;
@@ -22,6 +27,7 @@ int quantum_restante;
 int tempo_sistema;
 struct Metricas metricas;
 
+// Protótipos internos
 void so_muda_estado(int proc_idx, int novo_estado);
 int  so_escolhe_proximo(void);
 void so_salva_quadro(int proc_idx, int *origem);
@@ -30,6 +36,8 @@ int  quadro_aloca(int pid, int slot_proc, int pag_virtual, int eh_dados);
 void quadro_libera_todos(int pid);
 int  so_disco_le_bloco(int setor_linear, int endereco_fisico);
 int  so_disco_escreve_bloco(int setor_linear, int endereco_fisico);
+
+// ------------------------------------------------------------- Fila Circular
 
 void fila_inicializa(void)
 {
@@ -58,10 +66,14 @@ int fila_retira(void)
     return proc_idx;
 }
 
+// -------------------------------------------------------- Gerência de Disco
+
+// Mapeia em qual setor inicial e quantas páginas de 512 bytes cada binário ocupa no disco.img
 void disco_inicializa_programas(void)
 {
     n_programas = 6;
 
+    // Programa 0: init (setores 0, 1 e 2 -> 3 páginas de código)
     tabela_programas[0].id = PROG_INIT;
     tabela_programas[0].setor_inicial = 0;
     tabela_programas[0].n_paginas_codigo = 3;
@@ -69,6 +81,7 @@ void disco_inicializa_programas(void)
     tabela_programas[0].nome[2] = 'i'; tabela_programas[0].nome[3] = 't';
     tabela_programas[0].nome[4] = 0;
 
+    // Programa 1: proc_a (setor 3 -> 1 página de código)
     tabela_programas[1].id = PROG_COMP_A;
     tabela_programas[1].setor_inicial = 3;
     tabela_programas[1].n_paginas_codigo = 1;
@@ -77,6 +90,7 @@ void disco_inicializa_programas(void)
     tabela_programas[1].nome[4] = '_'; tabela_programas[1].nome[5] = 'a';
     tabela_programas[1].nome[6] = 0;
 
+    // Programa 2: proc_b (setor 4 -> 1 página de código)
     tabela_programas[2].id = PROG_COMP_B;
     tabela_programas[2].setor_inicial = 4;
     tabela_programas[2].n_paginas_codigo = 1;
@@ -85,6 +99,7 @@ void disco_inicializa_programas(void)
     tabela_programas[2].nome[4] = '_'; tabela_programas[2].nome[5] = 'b';
     tabela_programas[2].nome[6] = 0;
 
+    // Programa 3: proc_io (setor 5 -> 1 página de código)
     tabela_programas[3].id = PROG_IO;
     tabela_programas[3].setor_inicial = 5;
     tabela_programas[3].n_paginas_codigo = 1;
@@ -93,6 +108,7 @@ void disco_inicializa_programas(void)
     tabela_programas[3].nome[4] = '_'; tabela_programas[3].nome[5] = 'i';
     tabela_programas[3].nome[6] = 'o'; tabela_programas[3].nome[7] = 0;
 
+    // Programa 4: multi (setores 6, 7 e 8 -> 3 páginas de código; força faltas múltiplas)
     tabela_programas[4].id = PROG_MULTIPAGE;
     tabela_programas[4].setor_inicial = 6;
     tabela_programas[4].n_paginas_codigo = 3;
@@ -100,6 +116,7 @@ void disco_inicializa_programas(void)
     tabela_programas[4].nome[2] = 'l'; tabela_programas[4].nome[3] = 't';
     tabela_programas[4].nome[4] = 'i'; tabela_programas[4].nome[5] = 0;
 
+    // Programa 5: prot (setor 9 -> 1 página; tenta escrever em código para testar Int 1)
     tabela_programas[5].id = PROG_PROTECAO;
     tabela_programas[5].setor_inicial = 9;
     tabela_programas[5].n_paginas_codigo = 1;
@@ -108,6 +125,7 @@ void disco_inicializa_programas(void)
     tabela_programas[5].nome[4] = 0;
 }
 
+// Converte endereço de setor linear para coordenadas físicas (face, trilha, setor) e lê 512 bytes
 int so_disco_le_bloco(int setor_linear, int endereco_fisico)
 {
     int face;
@@ -126,6 +144,7 @@ int so_disco_le_bloco(int setor_linear, int endereco_fisico)
     return so_disco_le_setor(face, trilha, setor, endereco_fisico);
 }
 
+// Converte setor linear para (face, trilha, setor) e grava 512 bytes da RAM no disco (swap)
 int so_disco_escreve_bloco(int setor_linear, int endereco_fisico)
 {
     int face;
@@ -144,6 +163,9 @@ int so_disco_escreve_bloco(int setor_linear, int endereco_fisico)
     return so_disco_escreve_setor(face, trilha, setor, endereco_fisico);
 }
 
+// -------------------------------------------------- Gerência de Memória e Substituição
+
+// Inicializa o pool de quadros físicos livres
 void memoria_inicializa(void)
 {
     int i;
@@ -161,6 +183,7 @@ void memoria_inicializa(void)
     }
 }
 
+// Localiza o índice na tabela de processos a partir de um PID
 int procura_slot_por_pid(int pid)
 {
     int i;
@@ -174,6 +197,7 @@ int procura_slot_por_pid(int pid)
     return -1;
 }
 
+// Seleciona um quadro de código ocupado para ser substituído quando a memória está cheia
 int escolhe_quadro_vitima(void)
 {
     int i;
@@ -184,6 +208,7 @@ int escolhe_quadro_vitima(void)
     menor_val = 0;
 
     if (CONFIG_SUBST_ALGO == SUBST_FIFO) {
+        // FIFO: escolhe o quadro de código (eh_dados == 0) com menor ordem_insercao (mais antigo)
         i = 0;
         while (i < CONFIG_MAX_QUADROS_USUARIO) {
             if (quadros_pool[i].ocupado && quadros_pool[i].eh_dados == 0) {
@@ -195,7 +220,7 @@ int escolhe_quadro_vitima(void)
             i = i + 1;
         }
     } else {
-
+        // LRU: escolhe o quadro de código (eh_dados == 0) com menor contador 'idade' (menos usado recentemente)
         i = 0;
         while (i < CONFIG_MAX_QUADROS_USUARIO) {
             if (quadros_pool[i].ocupado && quadros_pool[i].eh_dados == 0) {
@@ -211,6 +236,7 @@ int escolhe_quadro_vitima(void)
     return vitima;
 }
 
+// Aloca um quadro físico livre ou expulsa uma página vítima se todos estiverem ocupados
 int quadro_aloca(int pid, int slot_proc, int pag_virtual, int eh_dados)
 {
     int i;
@@ -228,6 +254,7 @@ int quadro_aloca(int pid, int slot_proc, int pag_virtual, int eh_dados)
 
     slot_pool = -1;
 
+    // 1. Tenta encontrar um quadro livre no pool
     i = 0;
     while (i < CONFIG_MAX_QUADROS_USUARIO) {
         if (quadros_pool[i].ocupado == 0) {
@@ -237,10 +264,11 @@ int quadro_aloca(int pid, int slot_proc, int pag_virtual, int eh_dados)
         i = i + 1;
     }
 
+    // 2. Se não há quadros livres, aplica algoritmo de substituição (FIFO ou LRU)
     if (slot_pool == -1) {
         vitima = escolhe_quadro_vitima();
         if (vitima == -1) {
-            return -1;
+            return -1;                     // Nenhum quadro substituível disponível (todos ocupados por dados)
         }
         slot_pool = vitima;
 
@@ -248,6 +276,7 @@ int quadro_aloca(int pid, int slot_proc, int pag_virtual, int eh_dados)
         pag_antiga = quadros_pool[vitima].pag_virtual;
         slot_antigo = quadros_pool[vitima].proc_slot;
 
+        // Atualiza a tabela de páginas do processo que perdeu o quadro
         if (slot_antigo >= 0 && slot_antigo < MAX_PROCESSOS && tab_processos[slot_antigo].pid == pid_antigo) {
             if (quadros_pool[vitima].eh_dados) {
                 idx_tabela = PAGINA_DADOS_OFFSET + pag_antiga;
@@ -258,6 +287,7 @@ int quadro_aloca(int pid, int slot_proc, int pag_virtual, int eh_dados)
             entrada_antiga = tab_processos[slot_antigo].tabela_paginas[idx_tabela];
             tipo_antigo = (entrada_antiga >> 14) & 3;
 
+            // Se a página foi modificada (tipo 3), salva no disco (swap a partir do setor 10) antes de descartar
             if (tipo_antigo == TIPO_ESCRITA_MODIF) {
                 quadro_fisico = PRIMEIRO_QUADRO_USUARIO + vitima;
                 end_fisico = quadro_fisico * TAM_PAGINA;
@@ -267,24 +297,28 @@ int quadro_aloca(int pid, int slot_proc, int pag_virtual, int eh_dados)
                 metricas.n_escritas_disco_total = metricas.n_escritas_disco_total + 1;
             }
 
+            // Invalida a entrada na tabela de páginas do antigo dono (volta para tipo 0 = ausente)
             tab_processos[slot_antigo].tabela_paginas[idx_tabela] = 0;
         }
 
         metricas.n_substituicoes_total = metricas.n_substituicoes_total + 1;
     }
 
+    // 3. Registra os metadados do novo proprietário no quadro alocado
     contador_ordem_fifo = contador_ordem_fifo + 1;
     quadros_pool[slot_pool].ocupado = 1;
     quadros_pool[slot_pool].pid_dono = pid;
     quadros_pool[slot_pool].proc_slot = slot_proc;
     quadros_pool[slot_pool].pag_virtual = pag_virtual;
     quadros_pool[slot_pool].eh_dados = eh_dados;
-    quadros_pool[slot_pool].ordem_insercao = contador_ordem_fifo;
-    quadros_pool[slot_pool].idade = 0x8000;
+    quadros_pool[slot_pool].ordem_insercao = contador_ordem_fifo; // Carimbo FIFO
+    quadros_pool[slot_pool].idade = 0x8000;                        // Idade inicial LRU (bit mais alto = 1)
 
+    // Retorna o índice físico real do quadro na RAM (a partir do quadro 80)
     return PRIMEIRO_QUADRO_USUARIO + slot_pool;
 }
 
+// Libera todos os quadros físicos pertencentes a um processo quando ele morre
 void quadro_libera_todos(int pid)
 {
     int i;
@@ -303,6 +337,9 @@ void quadro_libera_todos(int pid)
     }
 }
 
+// -------------------------------------------------------- Gerência de Processos
+
+// Cria um novo processo a partir de um prog_id do disco, configurando sua tabela de páginas e MMU
 int so_cria_proc_interno(int prog_id)
 {
     int slot;
@@ -319,6 +356,7 @@ int so_cria_proc_interno(int prog_id)
     }
     prog = &tabela_programas[prog_id];
 
+    // Procura primeiro um slot completamente LIVRE; se não houver, reutiliza um MORTO
     slot = -1;
     i = 0;
     while (i < MAX_PROCESSOS) {
@@ -354,18 +392,21 @@ int so_cria_proc_interno(int prog_id)
     p->n_paginas_dados = 1;
     p->tabela_paginas = &tabelas_paginas[slot][0];
 
+    // Zera todas as 256 entradas da tabela de páginas (todas começam ausentes / protegidas)
     i = 0;
     while (i < NUM_ENTRADAS_TABELA) {
         p->tabela_paginas[i] = 0;
         i = i + 1;
     }
 
+    // Aloca 1 quadro físico fixo para dados/pilha (eh_dados = 1)
     q_dados = quadro_aloca(p->pid, slot, 0, 1);
     if (q_dados == -1) {
         p->estado = PROC_LIVRE;
         return -1;
     }
     p->quadro_dados = q_dados;
+    // Mapeia entrada 128 (página virtual 0 de dados) com permissão de leitura/escrita (0xE000)
     p->tabela_paginas[PAGINA_DADOS_OFFSET] = ENTRADA_DADOS(q_dados);
 
     if (prog_id == PROG_PROTECAO) {
@@ -375,6 +416,8 @@ int so_cria_proc_interno(int prog_id)
         p->quadro[6] = 512;
     }
 
+    // Na Parte I (Carga Completa) ou no PROG_PROTECAO, carrega o código imediatamente do disco.
+    // Nas Partes II/III (Por Demanda), pula este bloco e deixa entradas 0..N-1 zeradas para gerar Int 5.
     if (CONFIG_DEMAND_PAGING == MODO_CARGA_COMPLETA || prog_id == PROG_PROTECAO) {
         i = 0;
         while (i < p->n_paginas_codigo) {
@@ -382,34 +425,38 @@ int so_cria_proc_interno(int prog_id)
             setor_disco = prog->setor_inicial + i;
             end_fisico = q_cod * TAM_PAGINA;
             so_disco_le_bloco(setor_disco, end_fisico);
-            p->tabela_paginas[i] = ENTRADA_CODIGO(q_cod);
+            p->tabela_paginas[i] = ENTRADA_CODIGO(q_cod); // Mapeia código como somente leitura (tipo 1)
             if (prog_id == PROG_PROTECAO && i == 0) {
-
+                // Truque de teste: mapeia dados[0] (endereço virtual 0) apontando para o código como só leitura,
+                // garantindo que a tentativa de escrita do prog_protecao dispare Interrupção 1!
                 p->tabela_paginas[PAGINA_DADOS_OFFSET] = ENTRADA_CODIGO(q_cod);
             }
             i = i + 1;
         }
     }
 
+    // Zera os 16 registradores do quadro inicial
     i = 0;
     while (i < 16) {
         p->quadro[i] = 0;
         i = i + 1;
     }
 
+    // Configura registradores iniciais do processo paginado:
     if (prog_id == PROG_PROTECAO) {
-        p->quadro[6] = 1024;
+        p->quadro[6] = 1024;               // SP na página virtual 1 de dados (512..1023)
     } else {
-        p->quadro[6] = 512;
+        p->quadro[6] = 512;                // SP no topo da página virtual 0 de dados (0..511)
     }
-    p->quadro[7] = 0;
-    p->quadro[8] = 0x4000;
+    p->quadro[7] = 0;                      // IP = 0 (todo programa compilado isoladamente começa no virtual 0)
+    p->quadro[8] = 0x4000;                 // SR: Bit P=1 (Paginação ativa), S=0 (Usuário), I=0, D=0
 #ifdef __clang__
     p->quadro[12] = (int)(__INTPTR_TYPE__) p->tabela_paginas;
 #else
-    p->quadro[12] = (int) p->tabela_paginas;
+    p->quadro[12] = (int) p->tabela_paginas; // s4 (pt): aponta a MMU para a tabela de páginas deste processo
 #endif
 
+    // Inicializa métricas do processo
     p->faltas_pagina = 0;
     p->t_criacao = tempo_sistema;
     p->t_termino = 0;
@@ -431,6 +478,7 @@ int so_cria_proc_interno(int prog_id)
     return p->pid;
 }
 
+// Encerra um processo, devolve seus quadros físicos ao pool e acorda quem o esperava
 void so_mata_proc_interno(int slot)
 {
     struct Processo *p;
@@ -443,14 +491,17 @@ void so_mata_proc_interno(int slot)
     so_muda_estado(slot, PROC_MORTO);
     p->t_termino = tempo_sistema;
 
+    // Devolve todos os quadros (dados e código) do processo encerrado para o pool livre
     quadro_libera_todos(pid_morto);
 
+    // Limpa a tabela de páginas do processo
     i = 0;
     while (i < NUM_ENTRADAS_TABELA) {
         p->tabela_paginas[i] = 0;
         i = i + 1;
     }
 
+    // Desbloqueia processos que estavam esperando este PID terminar
     i = 0;
     while (i < MAX_PROCESSOS) {
         if (tab_processos[i].estado == PROC_BLOQUEADO &&
@@ -464,6 +515,7 @@ void so_mata_proc_interno(int slot)
         i = i + 1;
     }
 
+    // Se o init (PID 1) terminou, imprime o relatório final e para o simulador
     if (pid_morto == 1) {
         metricas.tempo_total = tempo_sistema;
         so_imprime_relatorio();
@@ -471,6 +523,9 @@ void so_mata_proc_interno(int slot)
     }
 }
 
+// ------------------------------------------------ Tratadores de Exceção de Memória
+
+// Tratador da Interrupção 5 (falta de página): carrega página de código sob demanda ou mata se ilegal
 int so_trata_pagina_ausente(int *quadro, int ip_falta)
 {
     struct Processo *p;
@@ -492,8 +547,11 @@ int so_trata_pagina_ausente(int *quadro, int ip_falta)
 
     p = &tab_processos[slot];
     prog = &tabela_programas[p->prog_id];
+    // Extrai os 7 bits mais significativos do IP (divide por 512) para descobrir a página virtual
     pag_virtual = (ip_falta >> 9) & 0x7F;
 
+    // Se a página virtual está fora do tamanho de código do programa (ou é acesso a dados não mapeados),
+    // trata como falha de segmentação/página ilegal e mata o processo
     if (pag_virtual >= p->n_paginas_codigo) {
         so_puts("\n----------------------------------------");
         so_puts("[SO] EXCECAO: FALHA DE PAGINA ILEGAL!");
@@ -516,6 +574,7 @@ int so_trata_pagina_ausente(int *quadro, int ip_falta)
         return TROCOU_PROCESSO;
     }
 
+    // No modo Carga Completa (Parte I), nenhuma falta de página deveria ocorrer
     if (CONFIG_DEMAND_PAGING == MODO_CARGA_COMPLETA) {
         so_puts("[SO] ERRO: Falha de pagina inesperada em modo Carga Completa!");
         so_salva_quadro(slot, quadro);
@@ -529,6 +588,7 @@ int so_trata_pagina_ausente(int *quadro, int ip_falta)
         return TROCOU_PROCESSO;
     }
 
+    // Falta de página legítima (Partes II/III): contabiliza e aloca/substitui um quadro físico
     metricas.n_faltas_pagina_total = metricas.n_faltas_pagina_total + 1;
     p->faltas_pagina = p->faltas_pagina + 1;
 
@@ -546,15 +606,18 @@ int so_trata_pagina_ausente(int *quadro, int ip_falta)
         return TROCOU_PROCESSO;
     }
 
+    // Lê a página correspondente do disco para o quadro físico recém-alocado
     setor_disco = prog->setor_inicial + pag_virtual;
     end_fisico = q_fisico * TAM_PAGINA;
     so_disco_le_bloco(setor_disco, end_fisico);
 
+    // Atualiza a tabela de páginas do processo (tipo 1 = somente leitura) e retorna 0 para o rete repetir o IP
     p->tabela_paginas[pag_virtual] = ENTRADA_CODIGO(q_fisico);
 
     return 0;
 }
 
+// Tratador da Interrupção 1: encerra processo que tentou escrever em área de código (tipo 1)
 void so_trata_violacao_protecao(int *quadro, int ip_falta)
 {
     struct Processo *p;
@@ -585,6 +648,8 @@ void so_trata_violacao_protecao(int *quadro, int ip_falta)
         }
     }
 }
+
+// ------------------------------------------------ Escalonamento e Relógio
 
 void so_muda_estado(int proc_idx, int novo_estado)
 {
@@ -697,6 +762,7 @@ void so_trata_pendencias(void)
     }
 }
 
+// Tratador da interrupção 10 (timer): executa envelhecimento LRU (aging) e preempção Round-Robin
 void so_tique_relogio(int *quadro)
 {
     int proximo;
@@ -708,11 +774,12 @@ void so_tique_relogio(int *quadro)
     tempo_sistema = tempo_sistema + 1;
     metricas.n_interrupcoes[10] = metricas.n_interrupcoes[10] + 1;
 
+    // Atualização periódica do algoritmo LRU por envelhecimento (Aging de 16 bits)
     if (CONFIG_SUBST_ALGO == SUBST_LRU) {
         i = 0;
         while (i < CONFIG_MAX_QUADROS_USUARIO) {
             if (quadros_pool[i].ocupado) {
-
+                // Desloca o contador de idade 1 bit para a direita (envelhece a página)
                 quadros_pool[i].idade = quadros_pool[i].idade >> 1;
 
                 slot_dono = quadros_pool[i].proc_slot;
@@ -724,9 +791,10 @@ void so_tique_relogio(int *quadro)
                     }
                     val_entrada = tab_processos[slot_dono].tabela_paginas[idx_tabela];
 
+                    // Se a MMU ligou o bit de acesso (0x2000) desde o último tique:
                     if (val_entrada & MASK_ACESSO) {
-                        quadros_pool[i].idade = quadros_pool[i].idade | 0x8000;
-
+                        quadros_pool[i].idade = quadros_pool[i].idade | 0x8000; // Liga o bit mais significativo
+                        // Zera o bit de acesso na tabela para medir o próximo intervalo
                         tab_processos[slot_dono].tabela_paginas[idx_tabela] = val_entrada & ~MASK_ACESSO;
                     }
                 }
@@ -742,6 +810,7 @@ void so_tique_relogio(int *quadro)
         return;
     }
 
+    // Decrementa quantum e aplica preempção Round-Robin quando zera
     quantum_restante = quantum_restante - 1;
     if (quantum_restante <= 0) {
         metricas.n_preempcoes_total = metricas.n_preempcoes_total + 1;
@@ -757,10 +826,12 @@ void so_tique_relogio(int *quadro)
 
         processo_atual = proximo;
         so_muda_estado(processo_atual, PROC_EXECUTANDO);
-        so_restaura_quadro(processo_atual, quadro);
+        so_restaura_quadro(processo_atual, quadro); // O rete carregará também o s4 (pt) do novo processo!
         quantum_restante = quantum_config;
     }
 }
+
+// ------------------------------------------------ Chamadas de Sistema (Syscalls)
 
 int so_trata_syscall(int *quadro, int num, int arg1, int arg2)
 {
@@ -796,7 +867,7 @@ int so_trata_syscall(int *quadro, int num, int arg1, int arg2)
     }
 
     if (num == SO_CRIA_PROC) {
-
+        // arg1 agora é o prog_id (0..5) no catálogo do disco, e não um endereço de função
         return so_cria_proc_interno(arg1);
     }
 
@@ -846,6 +917,8 @@ int so_trata_syscall(int *quadro, int num, int arg1, int arg2)
     return -1;
 }
 
+// ------------------------------------------------ Inicialização do SO
+
 void so_inicializa(int *quadro_boot)
 {
     int i;
@@ -883,18 +956,22 @@ void so_inicializa(int *quadro_boot)
     memoria_inicializa();
     disco_inicializa_programas();
 
+    // Cria o processo init (PID 1) a partir do binário PROG_INIT no disco
     pid_init = so_cria_proc_interno(PROG_INIT);
     (void) pid_init;
 
     processo_atual = so_escolhe_proximo();
     so_muda_estado(processo_atual, PROC_EXECUTANDO);
 
+    // Prepara o quadro inicial na pilha_sistema (já contendo sr=0x4000 e s4=tabela_paginas)
     i = 0;
     while (i < 16) {
         quadro_boot[i] = tab_processos[processo_atual].quadro[i];
         i = i + 1;
     }
 }
+
+// ------------------------------------------------ Funções de Impressão e Relatório
 
 void so_print_str(char *s)
 {
@@ -1111,4 +1188,4 @@ void so_imprime_relatorio(void)
         i = i + 1;
     }
     so_puts("========================================");
-}
+}   

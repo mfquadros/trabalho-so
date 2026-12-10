@@ -1243,12 +1243,6 @@ void k_print_str_campo(char *s, int largura) {
   }
 }
 
-void k_print_vt(int v, int t) {
-  k_print_campo(v, 2);
-  so_escreve_caractere('/');
-  k_print_campo(t, 4);
-}
-
 /* so_imprime_relatorio: Relatório final do init: processos criados, tempo total, tempo ocioso, interrupções por tipo, preempções, retorno e tempos por estado. É a evidência de que o sistema fez o que diz que fez. */
 void so_imprime_relatorio(void) {
   int i;
@@ -1343,7 +1337,7 @@ void so_imprime_relatorio(void) {
   so_nova_linha();
 
   so_puts("----------------------------------------");
-  so_puts("METRICAS POR PROCESSO:");
+  so_puts("METRICAS POR PROCESSO (colunas = PID)");
 
   so_print_str("Metrica    ");
   i = 0;
@@ -1426,34 +1420,67 @@ void so_imprime_relatorio(void) {
   }
   so_nova_linha();
 
-  so_print_str("Pronto(v/t)");
+  so_print_str("Pronto (x) ");
   i = 0;
   while (i < MAX_PROCESSOS) {
     if (tab_processos[i].pid > 0) {
       so_print_str(" | ");
-      k_print_vt(tab_processos[i].vezes_pronto, tab_processos[i].tempo_pronto);
+      k_print_campo(tab_processos[i].vezes_pronto, 7);
     }
     i = i + 1;
   }
   so_nova_linha();
 
-  so_print_str("Bloq(v/t)  ");
+  so_print_str("Pronto (t) ");
   i = 0;
   while (i < MAX_PROCESSOS) {
     if (tab_processos[i].pid > 0) {
       so_print_str(" | ");
-      k_print_vt(tab_processos[i].vezes_bloqueado, tab_processos[i].tempo_bloqueado);
+      k_print_campo(tab_processos[i].tempo_pronto, 7);
     }
     i = i + 1;
   }
   so_nova_linha();
 
-  so_print_str("Exec(v/t)  ");
+  so_print_str("Bloq (x)   ");
   i = 0;
   while (i < MAX_PROCESSOS) {
     if (tab_processos[i].pid > 0) {
       so_print_str(" | ");
-      k_print_vt(tab_processos[i].vezes_executando, tab_processos[i].tempo_executando);
+      k_print_campo(tab_processos[i].vezes_bloqueado, 7);
+    }
+    i = i + 1;
+  }
+  so_nova_linha();
+
+  so_print_str("Bloq (t)   ");
+  i = 0;
+  while (i < MAX_PROCESSOS) {
+    if (tab_processos[i].pid > 0) {
+      so_print_str(" | ");
+      k_print_campo(tab_processos[i].tempo_bloqueado, 7);
+    }
+    i = i + 1;
+  }
+  so_nova_linha();
+
+  so_print_str("Exec (x)   ");
+  i = 0;
+  while (i < MAX_PROCESSOS) {
+    if (tab_processos[i].pid > 0) {
+      so_print_str(" | ");
+      k_print_campo(tab_processos[i].vezes_executando, 7);
+    }
+    i = i + 1;
+  }
+  so_nova_linha();
+
+  so_print_str("Exec (t)   ");
+  i = 0;
+  while (i < MAX_PROCESSOS) {
+    if (tab_processos[i].pid > 0) {
+      so_print_str(" | ");
+      k_print_campo(tab_processos[i].tempo_executando, 7);
     }
     i = i + 1;
   }
@@ -1474,6 +1501,8 @@ void so_imprime_relatorio(void) {
     i = i + 1;
   }
   so_nova_linha();
+
+  so_puts("Tempos em tiques de relogio; x = vezes, t = tempo");
 
   so_puts("========================================");
 }

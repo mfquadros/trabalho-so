@@ -22,21 +22,21 @@ A tabela abaixo resume os resultados obtidos com os 7 processos de teste executa
 
 | Cenário / Algoritmo | Quadros Usuário | Status | Faltas de Página | Substituições | Preempções | Tempo Total (tiques) | Instruções Simuladas |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Demanda - LRU - 4 Quadros | 4 | **Concluiu** | 161 | 153 | 10 | 49 | 623,679 |
-| Demanda - LRU - 5 Quadros | 5 | *Falhou (Sem Quadros)* | 51 | 50 | 7 | 30 | 404,474 |
-| Demanda - LRU - 6 Quadros | 6 | **Concluiu** | 45 | 35 | 8 | 45 | 575,031 |
-| Demanda - LRU - 7 Quadros | 7 | **Concluiu** | 29 | 19 | 7 | 43 | 555,587 |
-| Demanda - LRU - 8 Quadros | 8 | **Concluiu** | 21 | 12 | 8 | 42 | 551,796 |
-| Demanda - FIFO - 8 Quadros | 8 | **Concluiu** | 21 | 12 | 7 | 38 | 499,721 |
-| Demanda - LRU - 10 Quadros | 10 | **Concluiu** | 18 | 9 | 8 | 44 | 562,749 |
-| Demanda - FIFO - 10 Quadros | 10 | **Concluiu** | 19 | 10 | 7 | 38 | 500,643 |
-| Demanda - LRU - 12 Quadros | 12 | **Concluiu** | 14 | 5 | 8 | 43 | 563,666 |
-| Demanda - FIFO - 12 Quadros | 12 | **Concluiu** | 11 | 2 | 7 | 37 | 489,256 |
-| Demanda - LRU - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 8 | 44 | 567,188 |
-| Demanda - FIFO - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 6 | 36 | 486,519 |
-| Demanda - LRU - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 8 | 44 | 586,418 |
-| Demanda - FIFO - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 7 | 37 | 490,624 |
-| Carga Completa (Parte I) - 24 Quadros | 24 | **Concluiu** | 0 | 0 | 8 | 45 | 596,190 |
+| Demanda - LRU - 4 Quadros | 4 | **Concluiu** | 161 | 153 | 10 | 49 | 635,193 |
+| Demanda - LRU - 5 Quadros | 5 | *Falhou (Sem Quadros)* | 51 | 50 | 7 | 30 | 413,966 |
+| Demanda - LRU - 6 Quadros | 6 | **Concluiu** | 45 | 35 | 8 | 45 | 586,545 |
+| Demanda - LRU - 7 Quadros | 7 | **Concluiu** | 29 | 19 | 7 | 43 | 567,101 |
+| Demanda - LRU - 8 Quadros | 8 | **Concluiu** | 21 | 12 | 8 | 42 | 563,310 |
+| Demanda - FIFO - 8 Quadros | 8 | **Concluiu** | 21 | 12 | 7 | 38 | 511,235 |
+| Demanda - LRU - 10 Quadros | 10 | **Concluiu** | 18 | 9 | 8 | 44 | 574,263 |
+| Demanda - FIFO - 10 Quadros | 10 | **Concluiu** | 19 | 10 | 7 | 38 | 512,157 |
+| Demanda - LRU - 12 Quadros | 12 | **Concluiu** | 14 | 5 | 8 | 43 | 575,180 |
+| Demanda - FIFO - 12 Quadros | 12 | **Concluiu** | 11 | 2 | 7 | 37 | 500,770 |
+| Demanda - LRU - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 8 | 44 | 578,702 |
+| Demanda - FIFO - 16 Quadros | 16 | **Concluiu** | 10 | 0 | 6 | 36 | 498,033 |
+| Demanda - LRU - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 8 | 44 | 597,932 |
+| Demanda - FIFO - 24 Quadros (Sem Escassez) | 24 | **Concluiu** | 10 | 0 | 7 | 37 | 502,138 |
+| Carga Completa (Parte I) - 24 Quadros | 24 | **Concluiu** | 0 | 0 | 8 | 45 | 607,704 |
 
 ---
 
@@ -45,7 +45,7 @@ A tabela abaixo resume os resultados obtidos com os 7 processos de teste executa
 Conforme solicitado explicitamente na **Parte III** das instruções, determinou-se experimentalmente o número mínimo de quadros de usuário que permite a conclusão de todos os processos de teste:
 
 - **Com 4 quadros**: Parte dos processos filhos falha logo em `SO_CRIA_PROC` (por falta de quadros de dados), e apenas o subconjunto que coube em memória executa até o fim (161 faltas, 153 substituições).
-- **Com 5 quadros**: A execução **falha** (para em ~397K passos sem concluir todos os filhos).
+- **Com 5 quadros**: A execução **falha** (para em ~414K passos sem concluir todos os filhos).
   - *Explicação*: Com 5 quadros, 5 processos concorrentes retêm todos os 5 quadros para suas páginas fixas de dados/pilha, restando 0 quadros para código quando precisam alternar.
 - **Com 6 quadros**: Todos os 7 processos **concluem com sucesso** (`[INIT] FIM`, 45 faltas, 35 substituições) — este é o **limite mínimo experimental** para execução completa.
   - *Explicação*: `prog_io` e `prog_protecao` terminam cedo (IO ao ler do console, Proteção ao violar proteção de memória), liberando seus quadros de dados e permitindo que os processos restantes compartilhem pelo menos 1 quadro de código via substituição.
@@ -131,6 +131,10 @@ Para evitar ambiguidade entre identificadores numéricos distintos:
 1. **Violação de Proteção (Int 1 — `prog_protecao`)**: Escrita no endereço virtual `0` (código `tipo 1`) dispara Int 1 e encerra o processo faltoso sem afetar os demais.
 2. **Segmentation Fault (Int 5 — `prog_segfault`, cenário separado)**: Leitura em endereço virtual inválido (`0x0400`, página de dados 2 não mapeada, `tipo 0`) dispara a Int 5 e é interceptada por `so_trata_pagina_ausente`, encerrando apenas o processo faltoso (`Falhas Seg (Int 5): 1`, `Concluiu: SIM`).
 
+### 7.4. Leitura da tabela de métricas por processo
+Na tabela transposta da seção 8, as colunas são os PIDs (1 a 7 na carga padrão; 1 a 8 no cenário de segfault) e as linhas são as métricas. Os tempos por estado aparecem em duas linhas separadas: `(x)` é o número de vezes que o processo entrou naquele estado e `(t)` é o tempo total nele, em tiques de relógio.
+A linha `Resp.Med` é o tempo médio de resposta em tiques: o tempo entre o desbloqueio de um processo e seu próximo despacho (`t_desbloqueou`, acumulado em `so_muda_estado`). Na carga padrão é `0` para todos os processos, mas não é sempre zero: em 9 dos 23 cenários o `init` (PID 1) registra de 1 a 4 tiques, porque ele bloqueia em `SO_ESPERA_PROC` esperando os filhos morrerem e nem sempre é despachado no mesmo tique em que é acordado. Os demais processos registram `0` em todos os cenários.
+
 
 ---
 
@@ -166,7 +170,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      49
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -174,10 +178,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      49 |      16 |      25 |      15 |       5 |      15 |       5
 Preemp      |       4 |       1 |       2 |       1 |       0 |       2 |       0
 Faltas      |      85 |       2 |       3 |       2 |       1 |      67 |       1
-Pronto(v/t) |  6/  24 |  2/  12 |  3/  17 |  2/   9 |  1/   3 |  3/   4 |  1/   5
-Bloq(v/t)   |  1/   7 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  6/  18 |  2/   4 |  3/   8 |  2/   6 |  1/   2 |  3/  11 |  1/   0
+Pronto (x)  |       6 |       2 |       3 |       2 |       1 |       3 |       1
+Pronto (t)  |      24 |      12 |      17 |       9 |       3 |       4 |       5
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       7 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       6 |       2 |       3 |       2 |       1 |       3 |       1
+Exec (t)    |      18 |       4 |       8 |       6 |       2 |      11 |       0
 Resp.Med    |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -211,7 +219,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      30
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5
 ------------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io
@@ -219,10 +227,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3
 Retorno     |      30 |       0 |      29 |      18 |       1
 Preemp      |       2 |       2 |       2 |       1 |       0
 Faltas      |      46 |       2 |       2 |       1 |       0
-Pronto(v/t) |  3/  20 |  3/  12 |  3/  15 |  2/  12 |  1/   0
-Bloq(v/t)   |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  3/  10 |  2/   8 |  2/   8 |  1/   4 |  0/   0
+Pronto (x)  |       3 |       3 |       3 |       2 |       1
+Pronto (t)  |      20 |      12 |      15 |      12 |       0
+Bloq (x)    |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       3 |       2 |       2 |       1 |       0
+Exec (t)    |      10 |       8 |       8 |       4 |       0
 Resp.Med    |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -256,7 +268,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      45
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -264,10 +276,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      45 |      36 |      37 |      27 |      12 |       9 |       2
 Preemp      |       3 |       2 |       2 |       1 |       0 |       0 |       0
 Faltas      |      33 |       3 |       3 |       2 |       1 |       3 |       0
-Pronto(v/t) |  5/  29 |  3/  26 |  3/  27 |  2/  22 |  1/  11 |  1/   6 |  1/   2
-Bloq(v/t)   |  1/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  5/  16 |  3/  10 |  3/  10 |  2/   5 |  1/   1 |  1/   3 |  1/   0
+Pronto (x)  |       5 |       3 |       3 |       2 |       1 |       1 |       1
+Pronto (t)  |      29 |      26 |      27 |      22 |      11 |       6 |       2
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       5 |       3 |       3 |       2 |       1 |       1 |       1
+Exec (t)    |      16 |      10 |      10 |       5 |       1 |       3 |       0
 Resp.Med    |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -301,7 +317,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      43
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -309,10 +325,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      43 |      38 |      40 |      27 |      13 |      14 |       9
 Preemp      |       2 |       2 |       2 |       1 |       0 |       0 |       0
 Faltas      |      16 |       3 |       3 |       2 |       1 |       3 |       1
-Pronto(v/t) |  4/  28 |  3/  27 |  3/  29 |  2/  22 |  1/  13 |  1/  11 |  1/   8
-Bloq(v/t)   |  1/   3 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  4/  12 |  3/  11 |  3/  11 |  2/   5 |  1/   0 |  1/   3 |  1/   1
+Pronto (x)  |       4 |       3 |       3 |       2 |       1 |       1 |       1
+Pronto (t)  |      28 |      27 |      29 |      22 |      13 |      11 |       8
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       3 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       4 |       3 |       3 |       2 |       1 |       1 |       1
+Exec (t)    |      12 |      11 |      11 |       5 |       0 |       3 |       1
 Resp.Med    |       4 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -346,7 +366,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      42
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -354,10 +374,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      42 |      40 |      38 |      27 |      13 |      14 |      14
 Preemp      |       2 |       3 |       2 |       1 |       0 |       0 |       0
 Faltas      |       8 |       3 |       3 |       2 |       1 |       3 |       1
-Pronto(v/t) |  4/  25 |  4/  27 |  3/  29 |  2/  22 |  1/  13 |  1/  11 |  1/  13
-Bloq(v/t)   |  1/   6 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  4/  11 |  4/  13 |  3/   9 |  2/   5 |  1/   0 |  1/   3 |  1/   1
+Pronto (x)  |       4 |       4 |       3 |       2 |       1 |       1 |       1
+Pronto (t)  |      25 |      27 |      29 |      22 |      13 |      11 |      13
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       6 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       4 |       4 |       3 |       2 |       1 |       1 |       1
+Exec (t)    |      11 |      13 |       9 |       5 |       0 |       3 |       1
 Resp.Med    |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -391,7 +415,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      38
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -399,10 +423,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      38 |      35 |      35 |      26 |      13 |      14 |      13
 Preemp      |       2 |       2 |       2 |       1 |       0 |       0 |       0
 Faltas      |       8 |       3 |       3 |       2 |       1 |       3 |       1
-Pronto(v/t) |  4/  25 |  3/  25 |  3/  26 |  2/  22 |  1/  13 |  1/  11 |  1/  12
-Bloq(v/t)   |  1/   2 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  4/  11 |  3/  10 |  3/   9 |  2/   4 |  1/   0 |  1/   3 |  1/   1
+Pronto (x)  |       4 |       3 |       3 |       2 |       1 |       1 |       1
+Pronto (t)  |      25 |      25 |      26 |      22 |      13 |      11 |      12
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       2 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       4 |       3 |       3 |       2 |       1 |       1 |       1
+Exec (t)    |      11 |      10 |       9 |       4 |       0 |       3 |       1
 Resp.Med    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -436,7 +464,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      44
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -444,10 +472,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      44 |      42 |      40 |      27 |      13 |      14 |      15
 Preemp      |       2 |       3 |       2 |       1 |       0 |       0 |       0
 Faltas      |       7 |       2 |       2 |       2 |       1 |       3 |       1
-Pronto(v/t) |  4/  26 |  4/  29 |  3/  30 |  2/  22 |  1/  13 |  1/  11 |  1/  13
-Bloq(v/t)   |  1/   7 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  4/  11 |  4/  13 |  3/  10 |  2/   5 |  1/   0 |  1/   3 |  1/   2
+Pronto (x)  |       4 |       4 |       3 |       2 |       1 |       1 |       1
+Pronto (t)  |      26 |      29 |      30 |      22 |      13 |      11 |      13
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       7 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       4 |       4 |       3 |       2 |       1 |       1 |       1
+Exec (t)    |      11 |      13 |      10 |       5 |       0 |       3 |       2
 Resp.Med    |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -481,7 +513,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      38
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -489,10 +521,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      38 |      35 |      35 |      26 |      13 |      14 |      13
 Preemp      |       2 |       2 |       2 |       1 |       0 |       0 |       0
 Faltas      |       8 |       2 |       2 |       2 |       1 |       3 |       1
-Pronto(v/t) |  4/  25 |  3/  25 |  3/  26 |  2/  22 |  1/  13 |  1/  11 |  1/  12
-Bloq(v/t)   |  1/   2 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  4/  11 |  3/  10 |  3/   9 |  2/   4 |  1/   0 |  1/   3 |  1/   1
+Pronto (x)  |       4 |       3 |       3 |       2 |       1 |       1 |       1
+Pronto (t)  |      25 |      25 |      26 |      22 |      13 |      11 |      12
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       2 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       4 |       3 |       3 |       2 |       1 |       1 |       1
+Exec (t)    |      11 |      10 |       9 |       4 |       0 |       3 |       1
 Resp.Med    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -526,7 +562,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      43
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -534,10 +570,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      43 |      41 |      39 |      27 |      13 |      15 |      14
 Preemp      |       2 |       3 |       2 |       1 |       0 |       0 |       0
 Faltas      |       4 |       2 |       2 |       2 |       1 |       3 |       0
-Pronto(v/t) |  4/  25 |  4/  28 |  3/  29 |  2/  22 |  1/  13 |  1/  12 |  1/  13
-Bloq(v/t)   |  1/   7 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  4/  11 |  4/  13 |  3/  10 |  2/   5 |  1/   0 |  1/   3 |  1/   1
+Pronto (x)  |       4 |       4 |       3 |       2 |       1 |       1 |       1
+Pronto (t)  |      25 |      28 |      29 |      22 |      13 |      12 |      13
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       7 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       4 |       4 |       3 |       2 |       1 |       1 |       1
+Exec (t)    |      11 |      13 |      10 |       5 |       0 |       3 |       1
 Resp.Med    |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -571,7 +611,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      37
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -579,10 +619,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      37 |      34 |      34 |      26 |      13 |      14 |      14
 Preemp      |       2 |       2 |       2 |       1 |       0 |       0 |       0
 Faltas      |       4 |       1 |       1 |       1 |       1 |       3 |       0
-Pronto(v/t) |  4/  25 |  3/  25 |  3/  25 |  2/  22 |  1/  13 |  1/  11 |  1/  13
-Bloq(v/t)   |  1/   1 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  4/  11 |  3/   9 |  3/   9 |  2/   4 |  1/   0 |  1/   3 |  1/   1
+Pronto (x)  |       4 |       3 |       3 |       2 |       1 |       1 |       1
+Pronto (t)  |      25 |      25 |      25 |      22 |      13 |      11 |      13
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       4 |       3 |       3 |       2 |       1 |       1 |       1
+Exec (t)    |      11 |       9 |       9 |       4 |       0 |       3 |       1
 Resp.Med    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -616,7 +660,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      44
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -624,10 +668,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      44 |      43 |      40 |      27 |      13 |      15 |      15
 Preemp      |       2 |       3 |       2 |       1 |       0 |       0 |       0
 Faltas      |       3 |       1 |       1 |       1 |       1 |       3 |       0
-Pronto(v/t) |  4/  26 |  4/  29 |  3/  30 |  2/  22 |  1/  13 |  1/  12 |  1/  13
-Bloq(v/t)   |  1/   8 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  4/  10 |  4/  14 |  3/  10 |  2/   5 |  1/   0 |  1/   3 |  1/   2
+Pronto (x)  |       4 |       4 |       3 |       2 |       1 |       1 |       1
+Pronto (t)  |      26 |      29 |      30 |      22 |      13 |      12 |      13
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       8 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       4 |       4 |       3 |       2 |       1 |       1 |       1
+Exec (t)    |      10 |      14 |      10 |       5 |       0 |       3 |       2
 Resp.Med    |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -661,7 +709,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      36
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -669,10 +717,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      36 |      33 |      34 |      25 |      13 |      13 |      13
 Preemp      |       1 |       2 |       2 |       1 |       0 |       0 |       0
 Faltas      |       3 |       1 |       1 |       1 |       1 |       3 |       0
-Pronto(v/t) |  3/  14 |  3/  23 |  3/  24 |  2/  21 |  1/  13 |  1/  10 |  1/  12
-Bloq(v/t)   |  1/  14 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  3/   8 |  3/  10 |  3/  10 |  2/   4 |  1/   0 |  1/   3 |  1/   1
+Pronto (x)  |       3 |       3 |       3 |       2 |       1 |       1 |       1
+Pronto (t)  |      14 |      23 |      24 |      21 |      13 |      10 |      12
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |      14 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       3 |       3 |       3 |       2 |       1 |       1 |       1
+Exec (t)    |       8 |      10 |      10 |       4 |       0 |       3 |       1
 Resp.Med    |       2 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -706,7 +758,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      44
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -714,10 +766,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      44 |      39 |      42 |      27 |      14 |      16 |      16
 Preemp      |       2 |       2 |       3 |       1 |       0 |       0 |       0
 Faltas      |       3 |       1 |       1 |       1 |       1 |       3 |       0
-Pronto(v/t) |  5/  31 |  3/  28 |  4/  30 |  2/  22 |  1/  13 |  1/  13 |  1/  14
-Bloq(v/t)   |  2/   3 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  5/  10 |  3/  11 |  4/  12 |  2/   5 |  1/   1 |  1/   3 |  1/   2
+Pronto (x)  |       5 |       3 |       4 |       2 |       1 |       1 |       1
+Pronto (t)  |      31 |      28 |      30 |      22 |      13 |      13 |      14
+Bloq (x)    |       2 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       3 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       5 |       3 |       4 |       2 |       1 |       1 |       1
+Exec (t)    |      10 |      11 |      12 |       5 |       1 |       3 |       2
 Resp.Med    |       2 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -751,7 +807,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      37
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -759,10 +815,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      37 |      34 |      34 |      26 |      13 |      14 |      14
 Preemp      |       2 |       2 |       2 |       1 |       0 |       0 |       0
 Faltas      |       3 |       1 |       1 |       1 |       1 |       3 |       0
-Pronto(v/t) |  4/  25 |  3/  25 |  3/  25 |  2/  22 |  1/  13 |  1/  11 |  1/  13
-Bloq(v/t)   |  1/   1 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  4/  11 |  3/   9 |  3/   9 |  2/   4 |  1/   0 |  1/   3 |  1/   1
+Pronto (x)  |       4 |       3 |       3 |       2 |       1 |       1 |       1
+Pronto (t)  |      25 |      25 |      25 |      22 |      13 |      11 |      13
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       4 |       3 |       3 |       2 |       1 |       1 |       1
+Exec (t)    |      11 |       9 |       9 |       4 |       0 |       3 |       1
 Resp.Med    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -796,7 +856,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      45
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -804,10 +864,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      45 |      39 |      42 |      27 |      14 |      16 |      16
 Preemp      |       2 |       2 |       3 |       1 |       0 |       0 |       0
 Faltas      |       0 |       0 |       0 |       0 |       0 |       0 |       0
-Pronto(v/t) |  5/  30 |  3/  28 |  4/  30 |  2/  22 |  1/  13 |  1/  13 |  1/  15
-Bloq(v/t)   |  2/   3 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  5/  12 |  3/  11 |  4/  12 |  2/   5 |  1/   1 |  1/   3 |  1/   1
+Pronto (x)  |       5 |       3 |       4 |       2 |       1 |       1 |       1
+Pronto (t)  |      30 |      28 |      30 |      22 |      13 |      13 |      15
+Bloq (x)    |       2 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       3 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       5 |       3 |       4 |       2 |       1 |       1 |       1
+Exec (t)    |      12 |      11 |      12 |       5 |       1 |       3 |       1
 Resp.Med    |       2 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -841,7 +905,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      51
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -849,10 +913,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      51 |      26 |      36 |      41 |      42 |      43 |      43
 Preemp      |       0 |       0 |       0 |       0 |       0 |       0 |       0
 Faltas      |      59 |       1 |       1 |       1 |       1 |       3 |       1
-Pronto(v/t) |  7/   0 |  1/  16 |  1/  26 |  1/  36 |  1/  42 |  1/  41 |  1/  42
-Bloq(v/t)   |  6/  28 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  7/  23 |  1/  10 |  1/  10 |  1/   5 |  1/   0 |  1/   2 |  1/   1
+Pronto (x)  |       7 |       1 |       1 |       1 |       1 |       1 |       1
+Pronto (t)  |       0 |      16 |      26 |      36 |      42 |      41 |      42
+Bloq (x)    |       6 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |      28 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       7 |       1 |       1 |       1 |       1 |       1 |       1
+Exec (t)    |      23 |      10 |      10 |       5 |       0 |       2 |       1
 Resp.Med    |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -886,7 +954,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      50
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -894,10 +962,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      50 |      48 |      42 |      23 |       7 |      25 |       8
 Preemp      |       6 |       7 |       5 |       2 |       0 |       3 |       0
 Faltas      |      17 |       6 |       6 |       3 |       1 |       9 |       1
-Pronto(v/t) |  8/  29 |  8/  33 |  6/  31 |  3/  18 |  1/   7 |  4/  19 |  1/   8
-Bloq(v/t)   |  1/   8 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  8/  13 |  8/  15 |  6/  11 |  3/   5 |  1/   0 |  4/   6 |  1/   0
+Pronto (x)  |       8 |       8 |       6 |       3 |       1 |       4 |       1
+Pronto (t)  |      29 |      33 |      31 |      18 |       7 |      19 |       8
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       8 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       8 |       8 |       6 |       3 |       1 |       4 |       1
+Exec (t)    |      13 |      15 |      11 |       5 |       0 |       6 |       0
 Resp.Med    |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -931,7 +1003,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      42
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -939,10 +1011,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      42 |      40 |      38 |      27 |      13 |      14 |      14
 Preemp      |       2 |       3 |       2 |       1 |       0 |       0 |       0
 Faltas      |       8 |       3 |       3 |       2 |       1 |       3 |       1
-Pronto(v/t) |  4/  25 |  4/  27 |  3/  29 |  2/  22 |  1/  13 |  1/  11 |  1/  13
-Bloq(v/t)   |  1/   6 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  4/  11 |  4/  13 |  3/   9 |  2/   5 |  1/   0 |  1/   3 |  1/   1
+Pronto (x)  |       4 |       4 |       3 |       2 |       1 |       1 |       1
+Pronto (t)  |      25 |      27 |      29 |      22 |      13 |      11 |      13
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       6 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       4 |       4 |       3 |       2 |       1 |       1 |       1
+Exec (t)    |      11 |      13 |       9 |       5 |       0 |       3 |       1
 Resp.Med    |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -976,7 +1052,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      42
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -984,10 +1060,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      42 |      38 |      40 |      27 |      27 |      28 |      27
 Preemp      |       1 |       1 |       1 |       0 |       0 |       0 |       0
 Faltas      |      11 |       2 |       2 |       1 |       1 |       3 |       1
-Pronto(v/t) |  3/  29 |  2/  27 |  2/  29 |  1/  22 |  1/  26 |  1/  25 |  1/  26
-Bloq(v/t)   |  1/   3 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  3/  10 |  2/  11 |  2/  11 |  1/   5 |  1/   1 |  1/   3 |  1/   1
+Pronto (x)  |       3 |       2 |       2 |       1 |       1 |       1 |       1
+Pronto (t)  |      29 |      27 |      29 |      22 |      26 |      25 |      26
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       3 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       3 |       2 |       2 |       1 |       1 |       1 |       1
+Exec (t)    |      10 |      11 |      11 |       5 |       1 |       3 |       1
 Resp.Med    |       3 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -1021,7 +1101,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      48
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -1029,10 +1109,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      48 |      46 |      39 |      27 |       3 |       4 |       2
 Preemp      |       5 |       9 |       5 |       3 |       0 |       1 |       0
 Faltas      |      11 |       4 |       4 |       2 |       1 |       3 |       0
-Pronto(v/t) |  7/  25 | 10/  28 |  6/  29 |  4/  20 |  1/   3 |  2/   2 |  1/   2
-Bloq(v/t)   |  1/  12 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  7/  11 | 10/  18 |  6/  10 |  4/   7 |  1/   0 |  2/   2 |  1/   0
+Pronto (x)  |       7 |      10 |       6 |       4 |       1 |       2 |       1
+Pronto (t)  |      25 |      28 |      29 |      20 |       3 |       2 |       2
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |      12 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       7 |      10 |       6 |       4 |       1 |       2 |       1
+Exec (t)    |      11 |      18 |      10 |       7 |       0 |       2 |       0
 Resp.Med    |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -1066,7 +1150,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      45
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -1074,10 +1158,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      45 |      44 |      42 |      31 |      13 |      18 |       5
 Preemp      |       2 |       3 |       2 |       1 |       0 |       1 |       0
 Faltas      |       8 |       3 |       2 |       2 |       1 |      20 |       1
-Pronto(v/t) |  4/  28 |  4/  31 |  3/  33 |  2/  26 |  1/  13 |  2/  11 |  1/   5
-Bloq(v/t)   |  1/   6 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  4/  11 |  4/  13 |  3/   9 |  2/   5 |  1/   0 |  2/   7 |  1/   0
+Pronto (x)  |       4 |       4 |       3 |       2 |       1 |       2 |       1
+Pronto (t)  |      28 |      31 |      33 |      26 |      13 |      11 |       5
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       6 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       4 |       4 |       3 |       2 |       1 |       2 |       1
+Exec (t)    |      11 |      13 |       9 |       5 |       0 |       7 |       0
 Resp.Med    |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -1111,7 +1199,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      42
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7
 ------------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -1119,10 +1207,14 @@ ProgID      |       0 |       1 |       1 |       2 |       3 |       4 |       
 Retorno     |      42 |      38 |      40 |      27 |      27 |      28 |      27
 Preemp      |       1 |       1 |       1 |       0 |       0 |       0 |       0
 Faltas      |      11 |       2 |       2 |       1 |       1 |       3 |       1
-Pronto(v/t) |  4/  26 |  2/  28 |  2/  31 |  1/  22 |  1/  26 |  1/  25 |  1/  26
-Bloq(v/t)   |  2/   3 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  4/  13 |  2/  10 |  2/   9 |  1/   5 |  1/   1 |  1/   3 |  1/   1
+Pronto (x)  |       4 |       2 |       2 |       1 |       1 |       1 |       1
+Pronto (t)  |      26 |      28 |      31 |      22 |      26 |      25 |      26
+Bloq (x)    |       2 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       3 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       4 |       2 |       2 |       1 |       1 |       1 |       1
+Exec (t)    |      13 |      10 |       9 |       5 |       1 |       3 |       1
 Resp.Med    |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```
 
@@ -1156,7 +1248,7 @@ INTERRUPCOES RECEBIDAS:
   [8]  Console:      0
   [10] Relogio:      43
 ----------------------------------------
-METRICAS POR PROCESSO:
+METRICAS POR PROCESSO (colunas = PID)
 Metrica     |       1 |       2 |       3 |       4 |       5 |       6 |       7 |       8
 ------------+---------+---------+---------+---------+---------+---------+---------+--------
 Prog        | init    | segf    | proc_a  | proc_a  | proc_b  | proc_io | multi   | prot   
@@ -1164,9 +1256,13 @@ ProgID      |       0 |       6 |       1 |       1 |       2 |       3 |       
 Retorno     |      43 |       4 |      41 |      38 |      27 |      13 |      14 |      14
 Preemp      |       2 |       0 |       3 |       2 |       1 |       0 |       0 |       0
 Faltas      |       8 |       1 |       3 |       3 |       2 |       1 |       3 |       1
-Pronto(v/t) |  4/  25 |  1/   4 |  4/  27 |  3/  29 |  2/  22 |  1/  13 |  1/  11 |  1/  13
-Bloq(v/t)   |  1/   7 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0 |  0/   0
-Exec(v/t)   |  4/  11 |  1/   0 |  4/  14 |  3/   9 |  2/   5 |  1/   0 |  1/   3 |  1/   1
+Pronto (x)  |       4 |       1 |       4 |       3 |       2 |       1 |       1 |       1
+Pronto (t)  |      25 |       4 |      27 |      29 |      22 |      13 |      11 |      13
+Bloq (x)    |       1 |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Bloq (t)    |       7 |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Exec (x)    |       4 |       1 |       4 |       3 |       2 |       1 |       1 |       1
+Exec (t)    |      11 |       0 |      14 |       9 |       5 |       0 |       3 |       1
 Resp.Med    |       0 |       0 |       0 |       0 |       0 |       0 |       0 |       0
+Tempos em tiques de relogio; x = vezes, t = tempo
 ========================================
 ```

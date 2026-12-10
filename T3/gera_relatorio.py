@@ -197,7 +197,7 @@ md.append("\n---\n")
 md.append("## 3. Determinação do Limite Mínimo de Quadros Físicos\n")
 md.append("Conforme solicitado explicitamente na **Parte III** das instruções, determinou-se experimentalmente o número mínimo de quadros de usuário que permite a conclusão de todos os processos de teste:\n")
 md.append("- **Com 4 quadros**: Parte dos processos filhos falha logo em `SO_CRIA_PROC` (por falta de quadros de dados), e apenas o subconjunto que coube em memória executa até o fim (161 faltas, 153 substituições).")
-md.append("- **Com 5 quadros**: A execução **falha** (para em ~397K passos sem concluir todos os filhos).")
+md.append("- **Com 5 quadros**: A execução **falha** (para em ~414K passos sem concluir todos os filhos).")
 md.append("  - *Explicação*: Com 5 quadros, 5 processos concorrentes retêm todos os 5 quadros para suas páginas fixas de dados/pilha, restando 0 quadros para código quando precisam alternar.")
 md.append("- **Com 6 quadros**: Todos os 7 processos **concluem com sucesso** (`[INIT] FIM`, 45 faltas, 35 substituições) — este é o **limite mínimo experimental** para execução completa.")
 md.append("  - *Explicação*: `prog_io` e `prog_protecao` terminam cedo (IO ao ler do console, Proteção ao violar proteção de memória), liberando seus quadros de dados e permitindo que os processos restantes compartilhem pelo menos 1 quadro de código via substituição.")
@@ -269,6 +269,10 @@ md.append("### 7.3. Verificação de Violação de Proteção (Int 1) e Segmenta
 md.append("1. **Violação de Proteção (Int 1 — `prog_protecao`)**: Escrita no endereço virtual `0` (código `tipo 1`) dispara Int 1 e encerra o processo faltoso sem afetar os demais.")
 if resultado_segfault:
     md.append(f"2. **Segmentation Fault (Int 5 — `prog_segfault`, cenário separado)**: Leitura em endereço virtual inválido (`0x0400`, página de dados 2 não mapeada, `tipo 0`) dispara a Int 5 e é interceptada por `so_trata_pagina_ausente`, encerrando apenas o processo faltoso (`Falhas Seg (Int 5): {resultado_segfault['falhas_seg']}`, `Concluiu: {'SIM' if resultado_segfault['concluiu'] else 'NÃO'}`).\n")
+
+md.append("### 7.4. Leitura da tabela de métricas por processo")
+md.append("Na tabela transposta da seção 8, as colunas são os PIDs (1 a 7 na carga padrão; 1 a 8 no cenário de segfault) e as linhas são as métricas. Os tempos por estado aparecem em duas linhas separadas: `(x)` é o número de vezes que o processo entrou naquele estado e `(t)` é o tempo total nele, em tiques de relógio.")
+md.append("A linha `Resp.Med` é o tempo médio de resposta em tiques: o tempo entre o desbloqueio de um processo e seu próximo despacho (`t_desbloqueou`, acumulado em `so_muda_estado`). Na carga padrão é `0` para todos os processos, mas não é sempre zero: em 9 dos 23 cenários o `init` (PID 1) registra de 1 a 4 tiques, porque ele bloqueia em `SO_ESPERA_PROC` esperando os filhos morrerem e nem sempre é despachado no mesmo tique em que é acordado. Os demais processos registram `0` em todos os cenários.\n")
 
 md.append("\n---\n")
 md.append("## 8. Registros Detalhados das Execuções (Logs dos Relatórios do SO)\n")

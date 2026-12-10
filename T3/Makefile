@@ -6,7 +6,7 @@ SIMULADOR = ../mancha-master/simulador_completo/bin/simulador
 MOB2BIN   = ../mancha-master/simulador_completo/bin/mob2bin
 BIOS      = bios.asm
 
-PROGRAMAS_BIN = prog_init.bin prog_comp_a.bin prog_comp_b.bin prog_io.bin prog_multipage.bin prog_protecao.bin
+PROGRAMAS_BIN = prog_init.bin prog_comp_a.bin prog_comp_b.bin prog_io.bin prog_multipage.bin prog_protecao.bin prog_segfault.bin
 
 all: disco.img so.mob sim_batch
 
@@ -68,11 +68,20 @@ prog_protecao.mob: prog_protecao.asm u_lib.asm
 prog_protecao.bin: prog_protecao.mob
 	$(MOB2BIN) $< 512 $@
 
+prog_segfault.asm: prog_segfault.c u_lib.h
+	$(MCC) prog_segfault.c -o prog_segfault.asm
+
+prog_segfault.mob: prog_segfault.asm u_lib.asm
+	$(MONTADOR) prog_segfault.asm u_lib.asm -o $@
+
+prog_segfault.bin: prog_segfault.mob
+	$(MOB2BIN) $< 512 $@
+
 swap.bin:
 	dd if=/dev/zero of=swap.bin bs=512 count=32 2>/dev/null
 
 disco.img: $(PROGRAMAS_BIN) swap.bin
-	cat prog_init.bin prog_comp_a.bin prog_comp_b.bin prog_io.bin prog_multipage.bin prog_protecao.bin swap.bin > $@
+	cat prog_init.bin prog_comp_a.bin prog_comp_b.bin prog_io.bin prog_multipage.bin prog_protecao.bin swap.bin prog_segfault.bin > $@
 
 # -----------------------------------------------------------------------------
 # Compilação do Núcleo do Sistema Operacional (Kernel)
@@ -111,7 +120,7 @@ report: sim_batch
 	python3 gera_relatorio.py
 
 clean:
-	rm -f so.asm prog_init.asm prog_comp_a.asm prog_comp_b.asm prog_io.asm prog_multipage.asm prog_protecao.asm
+	rm -f so.asm prog_init.asm prog_comp_a.asm prog_comp_b.asm prog_io.asm prog_multipage.asm prog_protecao.asm prog_segfault.asm
 	rm -f *.mob *.bin disco.img sim_batch swap.bin
 	rm -rf *.dSYM
 

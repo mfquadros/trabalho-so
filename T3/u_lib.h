@@ -7,6 +7,7 @@
 #define PROG_IO          3
 #define PROG_MULTIPAGE   4
 #define PROG_PROTECAO    5
+#define PROG_SEGFAULT    6
 
 int  so_le(void);
 int  so_escreve(int c);

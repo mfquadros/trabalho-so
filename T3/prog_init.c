@@ -18,27 +18,27 @@ void main_init(void)
     print_rotulo_init();
     so_escreve('I'); so_escreve('N'); so_escreve('I'); so_escreve('C'); so_escreve('I'); so_escreve('O'); so_escreve('\n');
 
-    pid_a1 = so_cria_proc(PROG_COMP_A);
+    pid_a1 = so_cria_proc(PROG_COMP_A);     /* prog_id=1 -> recebe PID 2 no batch padrão */
     print_rotulo_init();
     so_escreve('A'); so_escreve('1'); so_escreve(':'); print_pid(pid_a1); so_escreve('\n');
 
-    pid_a2 = so_cria_proc(PROG_COMP_A);
+    pid_a2 = so_cria_proc(PROG_COMP_A);     /* prog_id=1 -> recebe PID 3 no batch padrão */
     print_rotulo_init();
     so_escreve('A'); so_escreve('2'); so_escreve(':'); print_pid(pid_a2); so_escreve('\n');
 
-    pid_b = so_cria_proc(PROG_COMP_B);
+    pid_b = so_cria_proc(PROG_COMP_B);      /* prog_id=2 -> recebe PID 4 no batch padrão */
     print_rotulo_init();
     so_escreve('B'); so_escreve(':'); print_pid(pid_b); so_escreve('\n');
 
-    pid_io = so_cria_proc(PROG_IO);
+    pid_io = so_cria_proc(PROG_IO);         /* prog_id=3 -> recebe PID 5 no batch padrão */
     print_rotulo_init();
     so_escreve('I'); so_escreve('O'); so_escreve(':'); print_pid(pid_io); so_escreve('\n');
 
-    pid_multi = so_cria_proc(PROG_MULTIPAGE);
+    pid_multi = so_cria_proc(PROG_MULTIPAGE); /* prog_id=4 -> recebe PID 6 no batch padrão */
     print_rotulo_init();
     so_escreve('M'); so_escreve(':'); print_pid(pid_multi); so_escreve('\n');
 
-    pid_prot = so_cria_proc(PROG_PROTECAO);
+    pid_prot = so_cria_proc(PROG_PROTECAO); /* prog_id=5 -> recebe PID 7 no batch padrão */
     print_rotulo_init();
     so_escreve('P'); so_escreve(':'); print_pid(pid_prot); so_escreve('\n');
 

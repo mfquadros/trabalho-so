@@ -61,6 +61,10 @@
 #define CONFIG_MAX_QUADROS_USUARIO  8
 #endif
 
+#ifndef CONFIG_TESTE_SEGFAULT
+#define CONFIG_TESTE_SEGFAULT       0
+#endif
+
 // Quadros 0...79 (40 KB) ficam reservados para BIOS, vetor, kernel e tabelas de páginas
 #define PRIMEIRO_QUADRO_USUARIO     80
 
@@ -84,13 +88,19 @@
 
 #define TROCOU_PROCESSO             9999
 
-// IDs dos 6 programas armazenados no disco simulado (disco.img)
+/*
+ * prog_id (0..6): índice do programa no catálogo do disco (tabela_programas).
+ * NÃO é o PID! PIDs são atribuídos em série na criação, começando em 1 (init).
+ * Coincidência de namespaces: PROG_PROTECAO=5 é prog_id (no batch padrão recebe PID 7);
+ * PID 5 é proc_io; SO_ESPERA_PROC=5 é o número da syscall.
+ */
 #define PROG_INIT                   0
 #define PROG_COMP_A                 1
 #define PROG_COMP_B                 2
 #define PROG_IO                     3
 #define PROG_MULTIPAGE              4
 #define PROG_PROTECAO               5
+#define PROG_SEGFAULT               6
 
 // Descritor de um programa armazenado no disco
 struct ProgramaDisco {
@@ -120,6 +130,7 @@ struct Metricas {
     int n_faltas_pagina_total;     // Total de faltas de página legítimas atendidas
     int n_substituicoes_total;     // Total de vezes que um quadro ocupado precisou ser expulso
     int n_escritas_disco_total;    // Total de páginas sujas gravadas na área de swap do disco
+    int n_falhas_seg;              // Total de falhas de segmentação (Int 5 ilegal ou em dados)
     int n_interrupcoes[16];
 };
 

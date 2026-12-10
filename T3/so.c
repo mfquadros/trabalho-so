@@ -75,7 +75,7 @@ int fila_retira(void) {
 
 /* disco_inicializa_programas: Monta o mapa dos programas no disco: init nos setores 0-2, comp_a no 3, comp_b no 4, io no 5, multipage nos 6-8, protecao no 9. É por aqui que a criação e a demanda sabem onde ler cada programa. */
 void disco_inicializa_programas(void) {
-  n_programas = 6;
+  n_programas = 7;
 
   // Programa 0: init (setores 0, 1 e 2 -> 3 páginas de código)
   tabela_programas[0].id = PROG_INIT;
@@ -146,6 +146,15 @@ void disco_inicializa_programas(void) {
   tabela_programas[5].nome[2] = 'o';
   tabela_programas[5].nome[3] = 't';
   tabela_programas[5].nome[4] = 0;
+
+  tabela_programas[6].id = PROG_SEGFAULT;
+  tabela_programas[6].setor_inicial = 42;
+  tabela_programas[6].n_paginas_codigo = 1;
+  tabela_programas[6].nome[0] = 's';
+  tabela_programas[6].nome[1] = 'e';
+  tabela_programas[6].nome[2] = 'g';
+  tabela_programas[6].nome[3] = 'f';
+  tabela_programas[6].nome[4] = 0;
 }
 
 /* so_disco_le_bloco: Lê um setor (512 B) do disco para um endereço físico, via BIOS. Toda página que sai do disco passa por aqui. */
@@ -439,9 +448,6 @@ int so_cria_proc_interno(int prog_id) {
 
   if (prog_id == PROG_PROTECAO) {
     p->tabela_paginas[PAGINA_DADOS_OFFSET + 1] = ENTRADA_DADOS(q_dados);
-    p->quadro[6] = 1024;
-  } else {
-    p->quadro[6] = 512;
   }
 
   // Na Parte I (Carga Completa) ou no PROG_PROTECAO, carrega o código
@@ -603,6 +609,7 @@ int so_trata_pagina_ausente(int *quadro, int ip_falta) {
   // a dados não mapeados), trata como falha de segmentação/página ilegal e mata
   // o processo
   if (pag_virtual >= p->n_paginas_codigo) {
+    metricas.n_falhas_seg = metricas.n_falhas_seg + 1;
     so_puts("\n----------------------------------------");
     so_puts("[SO] EXCECAO: FALHA DE PAGINA ILEGAL!");
     so_print_str("[SO] PID: ");
@@ -642,6 +649,7 @@ int so_trata_pagina_ausente(int *quadro, int ip_falta) {
   }
 
   if ((p->tabela_paginas[pag_virtual] & MASK_TIPO) != TIPO_AUSENTE) {
+    metricas.n_falhas_seg = metricas.n_falhas_seg + 1;
     so_puts("\n----------------------------------------");
     so_puts("[SO] EXCECAO: FALHA DE PAGINA EM DADOS (NAO RECUPERAVEL)!");
     so_print_str("[SO] PID: ");
@@ -1107,6 +1115,7 @@ void so_inicializa(int *quadro_boot) {
   metricas.n_faltas_pagina_total = 0;
   metricas.n_substituicoes_total = 0;
   metricas.n_escritas_disco_total = 0;
+  metricas.n_falhas_seg = 0;
   i = 0;
   while (i < 16) {
     metricas.n_interrupcoes[i] = 0;
@@ -1128,6 +1137,9 @@ void so_inicializa(int *quadro_boot) {
   // Cria o processo init (PID 1) a partir do binário PROG_INIT no disco
   pid_init = so_cria_proc_interno(PROG_INIT);
   (void)pid_init;
+  if (CONFIG_TESTE_SEGFAULT) {
+    so_cria_proc_interno(PROG_SEGFAULT);
+  }
 
   processo_atual = so_escolhe_proximo();
   so_muda_estado(processo_atual, PROC_EXECUTANDO);
@@ -1231,6 +1243,12 @@ void k_print_str_campo(char *s, int largura) {
   }
 }
 
+void k_print_vt(int v, int t) {
+  k_print_campo(v, 2);
+  so_escreve_caractere('/');
+  k_print_campo(t, 4);
+}
+
 /* so_imprime_relatorio: Relatório final do init: processos criados, tempo total, tempo ocioso, interrupções por tipo, preempções, retorno e tempos por estado. É a evidência de que o sistema fez o que diz que fez. */
 void so_imprime_relatorio(void) {
   int i;
@@ -1299,6 +1317,9 @@ void so_imprime_relatorio(void) {
   so_print_str("  Escritas Disco:     ");
   so_print_dec(metricas.n_escritas_disco_total);
   so_nova_linha();
+  so_print_str("  Falhas Seg (Int 5): ");
+  so_print_dec(metricas.n_falhas_seg);
+  so_nova_linha();
 
   so_puts("----------------------------------------");
   so_puts("INTERRUPCOES RECEBIDAS:");
@@ -1323,11 +1344,51 @@ void so_imprime_relatorio(void) {
 
   so_puts("----------------------------------------");
   so_puts("METRICAS POR PROCESSO:");
-  so_print_str("PID | Prog    | Retorno | Preemp | Faltas | ");
-  so_puts("Pronto(v/t) | Bloq(v/t) | Exec(v/t) | Resp.Med");
-  so_print_str("----+---------+---------+--------+--------+-");
-  so_puts("------------+-----------+-----------+---------");
 
+  so_print_str("Metrica    ");
+  i = 0;
+  while (i < MAX_PROCESSOS) {
+    if (tab_processos[i].pid > 0) {
+      so_print_str(" | ");
+      k_print_campo(tab_processos[i].pid, 7);
+    }
+    i = i + 1;
+  }
+  so_nova_linha();
+
+  so_print_str("-----------");
+  i = 0;
+  while (i < MAX_PROCESSOS) {
+    if (tab_processos[i].pid > 0) {
+      so_print_str("-+--------");
+    }
+    i = i + 1;
+  }
+  so_nova_linha();
+
+  so_print_str("Prog       ");
+  i = 0;
+  while (i < MAX_PROCESSOS) {
+    if (tab_processos[i].pid > 0) {
+      so_print_str(" | ");
+      k_print_str_campo(tabela_programas[tab_processos[i].prog_id].nome, 7);
+    }
+    i = i + 1;
+  }
+  so_nova_linha();
+
+  so_print_str("ProgID     ");
+  i = 0;
+  while (i < MAX_PROCESSOS) {
+    if (tab_processos[i].pid > 0) {
+      so_print_str(" | ");
+      k_print_campo(tab_processos[i].prog_id, 7);
+    }
+    i = i + 1;
+  }
+  so_nova_linha();
+
+  so_print_str("Retorno    ");
   i = 0;
   while (i < MAX_PROCESSOS) {
     p = &tab_processos[i];
@@ -1336,47 +1397,83 @@ void so_imprime_relatorio(void) {
       if (retorno < 0) {
         retorno = tempo_sistema - p->t_criacao;
       }
+      so_print_str(" | ");
+      k_print_campo(retorno, 7);
+    }
+    i = i + 1;
+  }
+  so_nova_linha();
 
+  so_print_str("Preemp     ");
+  i = 0;
+  while (i < MAX_PROCESSOS) {
+    if (tab_processos[i].pid > 0) {
+      so_print_str(" | ");
+      k_print_campo(tab_processos[i].n_preempcoes, 7);
+    }
+    i = i + 1;
+  }
+  so_nova_linha();
+
+  so_print_str("Faltas     ");
+  i = 0;
+  while (i < MAX_PROCESSOS) {
+    if (tab_processos[i].pid > 0) {
+      so_print_str(" | ");
+      k_print_campo(tab_processos[i].faltas_pagina, 7);
+    }
+    i = i + 1;
+  }
+  so_nova_linha();
+
+  so_print_str("Pronto(v/t)");
+  i = 0;
+  while (i < MAX_PROCESSOS) {
+    if (tab_processos[i].pid > 0) {
+      so_print_str(" | ");
+      k_print_vt(tab_processos[i].vezes_pronto, tab_processos[i].tempo_pronto);
+    }
+    i = i + 1;
+  }
+  so_nova_linha();
+
+  so_print_str("Bloq(v/t)  ");
+  i = 0;
+  while (i < MAX_PROCESSOS) {
+    if (tab_processos[i].pid > 0) {
+      so_print_str(" | ");
+      k_print_vt(tab_processos[i].vezes_bloqueado, tab_processos[i].tempo_bloqueado);
+    }
+    i = i + 1;
+  }
+  so_nova_linha();
+
+  so_print_str("Exec(v/t)  ");
+  i = 0;
+  while (i < MAX_PROCESSOS) {
+    if (tab_processos[i].pid > 0) {
+      so_print_str(" | ");
+      k_print_vt(tab_processos[i].vezes_executando, tab_processos[i].tempo_executando);
+    }
+    i = i + 1;
+  }
+  so_nova_linha();
+
+  so_print_str("Resp.Med   ");
+  i = 0;
+  while (i < MAX_PROCESSOS) {
+    p = &tab_processos[i];
+    if (p->pid > 0) {
       resp_med = 0;
       if (p->n_respostas > 0) {
         resp_med = p->soma_tempo_resposta / p->n_respostas;
       }
-
-      so_escreve_caractere(' ');
-      k_print_campo(p->pid, 2);
       so_print_str(" | ");
-
-      k_print_str_campo(tabela_programas[p->prog_id].nome, 7);
-      so_print_str(" | ");
-
-      k_print_campo(retorno, 7);
-      so_print_str(" | ");
-
-      k_print_campo(p->n_preempcoes, 6);
-      so_print_str(" | ");
-
-      k_print_campo(p->faltas_pagina, 6);
-      so_print_str(" | ");
-
-      k_print_campo(p->vezes_pronto, 4);
-      so_escreve_caractere('/');
-      k_print_campo(p->tempo_pronto, 6);
-      so_print_str(" | ");
-
-      k_print_campo(p->vezes_bloqueado, 3);
-      so_escreve_caractere('/');
-      k_print_campo(p->tempo_bloqueado, 5);
-      so_print_str(" | ");
-
-      k_print_campo(p->vezes_executando, 3);
-      so_escreve_caractere('/');
-      k_print_campo(p->tempo_executando, 5);
-      so_print_str(" | ");
-
-      k_print_campo(resp_med, 8);
-      so_nova_linha();
+      k_print_campo(resp_med, 7);
     }
     i = i + 1;
   }
-  so_puts("=======================================");
+  so_nova_linha();
+
+  so_puts("========================================");
 }

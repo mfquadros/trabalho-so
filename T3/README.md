@@ -250,6 +250,26 @@ Cada programa é compilado **sem `.org`**, assumindo endereço virtual 0. O `mob
 | 6–8 | `prog_multipage` | 3 (1536 B) | Teste com múltiplas páginas de código |
 | 9 | `prog_protecao` | 1 (512 B) | Teste de violação: escrita em página de código |
 | 10–41 | swap | 32 setores | Área de swap livre de colisão (`10 + slot * 4 + pag`) |
+| 42 | `prog_segfault` | 1 (512 B) | Teste opcional de segfault (`CONFIG_TESTE_SEGFAULT=1`) |
+
+### Mapeamento `prog_id` vs `PID` vs `Syscall`
+
+| `prog_id` (catálogo) | Programa | Setor inicial | PID no `make batch` padrão |
+|:---:|---|:---:|:---:|
+| `0` (`PROG_INIT`) | `init` | 0–2 | `1` |
+| `1` (`PROG_COMP_A`) | `proc_a` (×2) | 3 | `2` e `3` |
+| `2` (`PROG_COMP_B`) | `proc_b` | 4 | `4` |
+| `3` (`PROG_IO`) | `proc_io` | 5 | `5` |
+| `4` (`PROG_MULTIPAGE`) | `multi` | 6–8 | `6` |
+| `5` (`PROG_PROTECAO`) | `prot` | 9 | `7` |
+| `6` (`PROG_SEGFAULT`) | `segf` (cenário isolado) | 42 | *(apenas em `CONFIG_TESTE_SEGFAULT=1`)* |
+
+> **Atenção aos namespaces do número `5`**: `PID 5` é o processo `proc_io`; `PROG_PROTECAO = 5` é o `prog_id` no catálogo do disco (recebe `PID 7`); `SO_ESPERA_PROC = 5` é o número da chamada de sistema. São namespaces independentes.
+
+### Proteção Global e Pilha por Processo
+
+- **Proteção vale para TODOS os processos**: Tanto na carga completa quanto no carregamento por demanda (`so_trata_pagina_ausente`), todas as páginas de código (`0..n-1`) são mapeadas como `tipo 1` (somente leitura) para qualquer processo, e `so_trata_violacao_protecao` encerra qualquer processo que tente escrever em código. O `prog_protecao` é apenas o teste que dispara a Int 1.
+- **Pilha**: Cada processo recebe exatamente **1 quadro físico** fixo para dados/pilha (`q_dados`), com `sp` no topo da página virtual de dados (`512` normalmente; `1024` no `prog_protecao`, onde as entradas 128 e 129 mapeiam o mesmo quadro físico).
 
 > **Nota**: Os setores iniciais de cada programa são registrados em `tabela_programas[]` dentro de `disco_inicializa_programas()`.
 
@@ -354,6 +374,7 @@ T3/
 ├── prog_io.c             # Teste de I/O: leitura de console
 ├── prog_multipage.c      # Teste multipágina: 4 fases em 3 páginas de código
 ├── prog_protecao.c       # Teste de proteção: escrita em código (provoca Int 1)
+├── prog_segfault.c       # Teste opcional de segfault (acesso fora do espaço, Int 5)
 │
 ├── u_lib.h               # Header da biblioteca de syscalls (modo usuário)
 ├── u_lib.asm             # Implementação assembly das syscalls (trap 7)

@@ -22,21 +22,21 @@ _f_main_comp_a:
 	add sp, 2
 	ld r0, 0
 	st r0, (bp+-2)
-_L23637050_4:
+_L64dff67d_4:
 	ld r0, (bp+-2)
 	push r0
 	ld r0, 5
 	ld r1, r0
 	pop r0
 	cmp r0, r1
-	jmpc lt, _L23637050_6
+	jmpc lt, _L64dff67d_6
 	ld r0, 0
-	jmp _L23637050_7
-_L23637050_6:
+	jmp _L64dff67d_7
+_L64dff67d_6:
 	ld r0, 1
-_L23637050_7:
+_L64dff67d_7:
 	cmp r0, 0
-	jmpc eq, _L23637050_5
+	jmpc eq, _L64dff67d_5
 	ld r0, 91
 	push r0
 	call _f_so_escreve
@@ -74,8 +74,8 @@ _L23637050_7:
 	pop r0
 	add r0, r1
 	st r0, (bp+-2)
-	jmp _L23637050_4
-_L23637050_5:
+	jmp _L64dff67d_4
+_L64dff67d_5:
 	ld r0, 10
 	push r0
 	call _f_so_escreve
@@ -93,21 +93,21 @@ _f_atraso_a:
 	sub sp, 2
 	ld r0, 0
 	st r0, (bp+-2)
-_L23637050_12:
+_L64dff67d_12:
 	ld r0, (bp+-2)
 	push r0
 	ld r0, 800
 	ld r1, r0
 	pop r0
 	cmp r0, r1
-	jmpc lt, _L23637050_14
+	jmpc lt, _L64dff67d_14
 	ld r0, 0
-	jmp _L23637050_15
-_L23637050_14:
+	jmp _L64dff67d_15
+_L64dff67d_14:
 	ld r0, 1
-_L23637050_15:
+_L64dff67d_15:
 	cmp r0, 0
-	jmpc eq, _L23637050_13
+	jmpc eq, _L64dff67d_13
 	ld r0, (bp+-2)
 	push r0
 	ld r0, 1
@@ -115,8 +115,8 @@ _L23637050_15:
 	pop r0
 	add r0, r1
 	st r0, (bp+-2)
-	jmp _L23637050_12
-_L23637050_13:
+	jmp _L64dff67d_12
+_L64dff67d_13:
 	ld sp, bp
 	pop bp
 	ret

@@ -340,9 +340,6 @@ int quadro_aloca(int pid, int slot_proc, int pag_virtual, int eh_dados) {
   quadros_pool[slot_pool].eh_dados = eh_dados;
   quadros_pool[slot_pool].ordem_insercao = contador_ordem_fifo;
   quadros_pool[slot_pool].idade = 0x4000;
-  quadros_pool[slot_pool].ordem_insercao = contador_ordem_fifo; // Carimbo FIFO
-  quadros_pool[slot_pool].idade =
-      0x8000; // Idade inicial LRU (bit mais alto = 1)
 
   // Retorna o índice físico real do quadro na RAM (a partir do quadro 80)
   return PRIMEIRO_QUADRO_USUARIO + slot_pool;
